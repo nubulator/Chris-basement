@@ -884,10 +884,13 @@ function easter(y){let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%
 function memorial(y){let d=new Date(y,4,31);d.setDate(31-(d.getDay()+6)%7);return d}
 function day(y,m,d){return new Date(y,m-1,d)}
 function twoWeeksBefore(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()-14)}
-function themeForDate(now){let y=now.getFullYear(),d=new Date(y,now.getMonth(),now.getDate()),e=easter(y),mem=memorial(y),ground=day(y,2,2),pat=day(y,3,17),july=day(y,7,4),halloween=day(y,10,31);
-if(d>=day(y,12,26)||d<=day(y,1,2))return 'newyear';
-if(d>=day(y,12,1)&&d<=day(y,12,25))return 'christmas';
+const easternThemeDate = new Intl.DateTimeFormat('en-US',{
+  timeZone:'America/New_York', year:'numeric', month:'numeric', day:'numeric'
+});
+function themeForDate(now){const [month,date,y]=easternThemeDate.format(now).split('/').map(Number);let d=day(y,month,date),e=easter(y),mem=memorial(y),ground=day(y,2,2),pat=day(y,3,17),july=day(y,7,4),halloween=day(y,10,31);
+if(d>=day(y,12,26)||d<=day(y,1,1))return 'newyear';
 let thanksgiving=day(y,11,1+(4-new Date(y,10,1).getDay()+7)%7+21);
+if(d>=day(y,11,thanksgiving.getDate()+3)&&d<=day(y,12,25))return 'christmas';
 if(d>=twoWeeksBefore(thanksgiving)&&d<=thanksgiving)return 'thanksgiving';
 if(d>=twoWeeksBefore(halloween)&&d<=halloween)return 'halloween';
 if(d>=twoWeeksBefore(july)&&d<=july)return 'july4';
@@ -923,7 +926,7 @@ const seasonalGreeting = (() => {
   easter: ['bloom', ['🌷','🌸'], 6],
   patrick: ['bounce', ['☘','☘','🍀'], 6],
   july4: ['firework', ['#ff7979','#fff2ce','#74baff'], 7],
-  newyear: ['firework', ['#ffda7e','#fff4cb','#cdb2ff'], 7],
+  newyear: ['snow', ['✦','▮','◆','▪'], 7],
   halloween: ['drift', ['🦇','🦇','🍂'], 5],
   winter: ['snow', ['❄','❅','❆'], 7],
   christmas: ['snow', ['❄','❅','❆'], 7],
@@ -3590,5 +3593,13 @@ html[data-rivalry] header #decor{display:none!important}
 #rivalry-banner strong{font-size:clamp(17px,2vw,41px);letter-spacing:-.025em}
 #rivalry-clock{font-size:clamp(12px,1.15vw,23px);font-variant-numeric:tabular-nums}
 #rivalry-detail{font-size:clamp(10px,1vw,19px);color:#f3e1e4}
+</style><style>
+html:not([data-rivalry]) header{grid-template-columns:minmax(0,37fr) minmax(0,28fr) minmax(0,35fr)!important}
+html:not([data-rivalry]) header h1 .neontitle{font-size:clamp(14px,2.75vw,52px)!important}
+html:not([data-rivalry]) header #decor{position:relative!important;inset:auto!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;contain:paint}
+html:not([data-rivalry]) body header #decor .holiday-words{font-size:clamp(12px,1.95vw,33px)!important;white-space:normal!important;text-wrap:balance}
+body.newyear .season-snow{color:#ffda7e}
+body.newyear .season-snow:nth-child(3n){color:#cdb2ff}
+body.newyear .season-snow:nth-child(3n+1){color:#fff4cb}
 </style><script defer src="./rivalry-week.js?v=3.8.28"></script></body></html>
 <!-- Redeploy V66: restart stalled GitHub Pages build. -->
