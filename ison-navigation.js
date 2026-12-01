@@ -2,6 +2,36 @@
 (() => {
   'use strict';
   if (document.querySelector('[data-ison-home-nav]')) return;
+  const game = document.body.dataset.game;
+  const isGamePage = game || /\/(?:games|kings|euchre|trivia|music|survey|casino|last-call|test-games)\.html$/.test(location.pathname);
+  if (isGamePage) {
+    const params = new URL(location.href).searchParams;
+    let entry = params.get('entry');
+    try {
+      if (entry === 'garage' || entry === 'household') sessionStorage.setItem('isonGameEntry', entry);
+      else entry = sessionStorage.getItem('isonGameEntry');
+    } catch {}
+    if (entry === 'garage') {
+      const gallery = document.querySelector('.lounge-nav');
+      if (gallery) {
+        const back = document.createElement('a');
+        back.href = 'https://nubulator.github.io/Jim-Amys-Garage/';
+        back.textContent = 'BACK TO GARAGE';
+        gallery.replaceChildren(back);
+        document.querySelectorAll('a[href="./test-games.html"], a[href="./bernie.html"]').forEach(link => link.remove());
+      }
+      for (const link of document.querySelectorAll('a[href]')) {
+        const url = new URL(link.href);
+        if (url.origin === location.origin && /\/(games|kings|euchre|trivia|music|survey|casino|last-call)\.html$/.test(url.pathname)) {
+          url.searchParams.set('entry', 'garage');
+          link.href = url.href;
+        } else if (url.origin === location.origin && url.pathname === '/Chris-basement/') {
+          link.remove();
+        }
+      }
+      return;
+    }
+  }
   const config = document.currentScript?.dataset || {};
   const page = config.page || '';
   const isCalendar = page === 'calendar';
