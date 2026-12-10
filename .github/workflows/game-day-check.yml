@@ -1,0 +1,19 @@
+name: Check Game Day
+on:
+  push:
+    branches: [main]
+    paths: ['game-day*', 'tests/game-day*.test.cjs', '.github/workflows/game-day-check.yml']
+  pull_request:
+    paths: ['game-day*', 'tests/game-day*.test.cjs', '.github/workflows/game-day-check.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/game-day*.test.cjs
