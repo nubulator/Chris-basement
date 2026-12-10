@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Cache published ESPN odds; reject incomplete refreshes and never invent a line."""
+"""Cache published ESPN odds. Windows Python needs IANA time zones (py -m pip install tzdata)."""
 import concurrent.futures
 import datetime as dt
 import json
 import math
 import re
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -20,7 +21,7 @@ SPORTS = {
     "MLB": ("baseball/mlb", ""),
 }
 ROOT = "https://site.api.espn.com/apis/site/v2/sports/"
-OUTPUT = Path("data/daily-line-feed.json")
+OUTPUT = Path(__file__).resolve().parents[1] / "data" / "daily-line-feed.json"
 FAVORITES = {"NFL": {"4", "5"}, "NCAA FOOTBALL": {"194"}, "NCAA MEN": {"194"},
              "NBA": {"5"}, "NHL": {"29"}, "MLB": {"17"}}
 BIG_TEN = {"194", "130", "127", "213", "275", "135", "2294", "158", "356",
@@ -223,9 +224,16 @@ def build(now=None):
 def main():
     result = build()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    temporary = OUTPUT.with_suffix(".tmp")
-    temporary.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
-    temporary.replace(OUTPUT)
+    handle = tempfile.NamedTemporaryFile(dir=OUTPUT.parent, prefix=".daily-line-", suffix=".tmp",
+                                         mode="w", encoding="utf-8", newline="\n", delete=False)
+    temporary = Path(handle.name)
+    try:
+        with handle:
+            json.dump(result, handle, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+            handle.write("\n")
+        temporary.replace(OUTPUT)
+    finally:
+        temporary.unlink(missing_ok=True)
     complete = sum(all(v is not None for v in g["odds"].values()) for g in result["games"])
     print(f"Cached {len(result['games'])} games; {complete} with spread + total; {result['successfulRequests']} scoreboards, {result['summaryRequests']} summaries, zero failed scoreboards", flush=True)
 

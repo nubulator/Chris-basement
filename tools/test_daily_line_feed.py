@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline checks for ESPN feed normalization. No network calls or production writes."""
 import importlib.util
+import json
 import unittest
 import tempfile
 import datetime as dt
@@ -41,6 +42,29 @@ class FeedTests(unittest.TestCase):
         self.assertIsNone(feed.normalize({"id": "1", "competitions": [{}]}, "NFL"))
 
 class SafetyTests(unittest.TestCase):
+    def test_failed_serialization_retains_last_good_feed_and_removes_partial_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "feed.json"
+            output.write_bytes(b"last-good")
+            with patch.object(feed, "OUTPUT", output), patch.object(feed, "build", return_value={"games": [float("nan")]}):
+                with self.assertRaises(ValueError):
+                    feed.main()
+            self.assertEqual(output.read_bytes(), b"last-good")
+            self.assertEqual(list(output.parent.iterdir()), [output])
+
+    def test_snapshot_uses_utf8_and_preserves_unrelated_temporary_files(self):
+        result = {"games": [{"home": "Montréal", "odds": {"spread": None, "total": None}}],
+                  "successfulRequests": 63, "summaryRequests": 0}
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "feed.json"
+            other = output.with_suffix(".tmp")
+            other.write_bytes(b"other writer")
+            with patch.object(feed, "OUTPUT", output), patch.object(feed, "build", return_value=result):
+                feed.main()
+            self.assertEqual(other.read_bytes(), b"other writer")
+            self.assertEqual(json.loads(output.read_bytes().decode("utf-8")), result)
+            self.assertTrue(output.read_bytes().endswith(b"\n"))
+
     def test_zero_spread_is_retained_and_labeled(self):
         self.assertEqual(feed.parse_odds({"odds": [{"spread": 0, "overUnder": 44}]}, "CLE"), {"spread": "CLE +0", "total": 44})
 
