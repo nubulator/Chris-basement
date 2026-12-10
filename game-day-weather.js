@@ -4,6 +4,7 @@
 let activeKey='', cachedText='', lastFetch=0, inFlight=false, generation=0;
 const MAX_AGE=10*60*1000;
 function textFor(code){
+ if (code == null || code === '') return '';
  const c=Number(code);
  if(c===0)return 'Clear';
  if(c===1)return 'Mostly Clear';
@@ -39,7 +40,7 @@ async function check(force=false){
  const event=window.gameDayEvent;
  const location=cityFor(event);
  const key=(event?.id||'')+'|'+location.city+'|'+location.region;
- if(key!==activeKey){activeKey=key;cachedText='';lastFetch=0;generation++;notify('')}
+ if(key!==activeKey){activeKey=key;cachedText='';lastFetch=0;inFlight=false;generation++;notify('')}
  if(!event||!location.city)return;
  const now=Date.now(),gameTime=Date.parse(event.date);
  if(event.status?.type?.state==='post' && now-gameTime>12*3600000)return;
@@ -80,7 +81,7 @@ async function check(force=false){
   }
   const condition=textFor(code);
   if(!condition)throw Error('Weather condition missing');
-  cachedText=(Number.isFinite(Number(temp))?Math.round(Number(temp))+'° · ':'')+condition;
+  cachedText=(temp != null && temp !== '' && Number.isFinite(Number(temp))?Math.round(Number(temp))+'° · ':'')+condition;
   notify(cachedText);
  }catch(_){if(run===generation)notify('')}
  finally{if(run===generation)inFlight=false}

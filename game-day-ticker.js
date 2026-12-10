@@ -9,7 +9,7 @@ const nfl='https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard
 const college='https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300';
 let requestId=0, lastRendered='', lastMode='', lastMatchups='';
 function selected(){const byClass=document.body.classList.contains('osu')?'osu':document.body.classList.contains('bengals')?'bengals':document.body.classList.contains('browns')?'browns':null;if(byClass)return byClass;const query=new URLSearchParams(location.search).get('team');return ['osu','browns','bengals'].includes(query)?query:'browns'}
-function score(x){const s=x?.score;return typeof s==='object'?(s.displayValue??s.value??'0'):(s??'0')}
+function score(x){const s=x?.score;return s && typeof s==='object'?(s.displayValue??s.value??'0'):(s??'0')}
 function rank(x){const r=Number(x?.curatedRank?.current??x?.rank??x?.team?.rank);return Number.isInteger(r)&&r>=1&&r<=25?r:null}
 function teamName(x){return x?.team?.location||x?.team?.shortDisplayName||x?.team?.displayName||x?.team?.abbreviation||'TEAM'}
 function localTime(date){return new Date(date).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})+' ET'}
@@ -31,7 +31,48 @@ function updateExisting(games){
  }
  return true;
 }
-async function refresh(){const id=++requestId,osu=selected()==='osu',mode=osu?'college':'nfl';if(lastMode!==mode){lastMode=mode;lastRendered='';lastMatchups='';empty('Loading '+(osu?'Top 25':'NFL')+' scores…')}label.textContent=osu?'TOP 25':'NFL SCORES';host.setAttribute('aria-label',osu?'Top 25 college football scores':'NFL scores');try{const res=await fetch(osu?college:nfl,{cache:'no-store'});if(!res.ok)throw Error('Scores unavailable');const data=await res.json();if(id!==requestId)return;const games=(data.events||[]).map(e=>item(e,osu)).filter(Boolean).sort((a,b)=>a.priority-b.priority||a.time-b.time);const signature=JSON.stringify(games);if(lastRendered!==signature){const matchups=JSON.stringify(games.map(g=>[g.away,g.home]));if(matchups!==lastMatchups||!updateExisting(games))render(games);lastMatchups=matchups;lastRendered=signature}}catch(err){if(id===requestId)empty('Scores temporarily unavailable • retrying automatically')}}
+let activeRequest;
+async function refresh() {
+ const osu = selected() === 'osu';
+ const mode = osu ? 'college' : 'nfl';
+ if (activeRequest && mode === lastMode) return;
+ if (activeRequest) activeRequest.abort();
+ const controller = new AbortController();
+ activeRequest = controller;
+ const id = ++requestId;
+ const timeout = setTimeout(() => controller.abort(), 12000);
+ if (lastMode !== mode) {
+  lastMode = mode;
+  lastRendered = '';
+  lastMatchups = '';
+  empty('Loading ' + (osu ? 'Top 25' : 'NFL') + ' scores.');
+ }
+ label.textContent = osu ? 'TOP 25' : 'NFL SCORES';
+ host.setAttribute('aria-label', osu ? 'Top 25 college football scores' : 'NFL scores');
+ try {
+  const response = await fetch(osu ? college : nfl, { cache: 'no-store', signal: controller.signal });
+  if (!response.ok) throw Error('Scores unavailable');
+  const data = await response.json();
+  if (id !== requestId) return;
+  if (!Array.isArray(data.events)) throw Error('Scoreboard is missing events');
+  const games = data.events.map(event => item(event, osu)).filter(Boolean)
+   .sort((a, b) => a.priority - b.priority || a.time - b.time);
+  const signature = JSON.stringify(games);
+  if (signature === lastRendered) return;
+  const matchups = JSON.stringify(games.map(game => [game.away, game.home]));
+  if (matchups !== lastMatchups || !updateExisting(games)) render(games);
+  lastMatchups = matchups;
+  lastRendered = signature;
+ } catch {
+  if (id !== requestId) return;
+  lastRendered = '';
+  lastMatchups = '';
+  empty('Scores temporarily unavailable • retrying automatically');
+ } finally {
+  clearTimeout(timeout);
+  if (id === requestId) activeRequest = null;
+ }
+}
 refresh();setInterval(()=>{const mode=selected()==='osu'?'college':'nfl';if(mode!==lastMode||!document.hidden)refresh()},5000);
 for(const id of ['osu','browns','bengals'])document.getElementById(id)?.addEventListener('click',()=>{const mode=id==='osu'?'college':'nfl';if(mode!==lastMode){lastMode='';queueMicrotask(refresh)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
