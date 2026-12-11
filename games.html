@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17130f">
   <meta name="description" content="Chris’s Game Room. Pick your game, gather your people, and make a night of it.">
-  <title>Chris’s Game Room V4.1</title>
+  <title>Chris’s Game Room V4.2</title>
   <link rel="stylesheet" href="./game-room-lounge.css?v=4.0">
   <script defer src="./game-room-lounge.js?v=4.0.1"></script>
   <style>
@@ -39,6 +39,8 @@
       outline-offset:4px;
       box-shadow:0 0 0 7px #211b11,0 0 24px #ecc97d77!important;
     }
+  #retroArcade{background:linear-gradient(#72532b,#302213)!important;border-color:#f5d69f!important}
+    .lounge-nav a:focus,.lounge-nav button:focus,.lounge-tile:focus{outline:3px solid #fff2aa;outline-offset:2px;box-shadow:inset 0 0 0 2px #fff2aa!important}
   </style>
 </head>
 <body class="gr-refresh gr-games gr-lounge" data-game="games">
@@ -54,7 +56,7 @@
       <a href="https://isonfamilyhome.com/living-scenes/">LIVING SCENES</a>
       <button id="refreshPage" type="button"><span aria-hidden="true">↻</span> REFRESH</button>
       <a class="games-lab-button" href="./test-games.html">✦ GAMES TO TEST</a>
-      <a href="./retro-arcade.html">RETRO ARCADE · TEST</a>
+      <a id="retroArcade" href="./retro-arcade.html?v=1.2">RETRO ARCADE · TEST</a>
     </nav>
     <p style="margin:0;text-align:center;color:#e7dac5;font:400 clamp(12px,1vw,17px)/1.35 system-ui,sans-serif">For background music: press Home on your Fire TV remote, start Spotify, then return to Game Room. Leave the music playing.</p>
     <main class="lounge-grid" aria-label="Choose a game">
@@ -91,8 +93,35 @@
         <div class="tile-info"><h2>BERNIE BERNIE</h2><p>The Ison family tradition</p><span class="tile-action">PULL UP A CHAIR</span></div>
       </a>
     </main>
-    <footer><span>GOOD COMPANY. GREAT GAME NIGHTS.</span><span class="corner-version">V4.1</span></footer>
+    <footer><span>GOOD COMPANY. GREAT GAME NIGHTS.</span><span class="corner-version">V4.2</span></footer>
   </div>
-<script defer src="./ison-navigation.js?v=home-pilot-1" data-page="standard" data-anchor=".lounge-nav a"></script></body>
+<script defer src="./ison-navigation.js?v=home-pilot-1" data-page="standard" data-anchor=".lounge-nav a"></script><script>
+/* Fire TV gamepads can report axes/buttons without dispatching remote key events. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const arcade=document.getElementById('retroArcade');
+ let held='',nextRepeat=0,wasA=false,lastKey=0;
+ const controls=()=>Array.from(document.querySelectorAll('.lounge-nav a,.lounge-nav button,.lounge-tile')).filter(e=>!e.hidden&&e.getBoundingClientRect().width&&e.getBoundingClientRect().height);
+ function focus(el){if(!el)return;el.focus();el.scrollIntoView({block:'nearest',inline:'nearest'});}
+ function move(key){const list=controls(),current=document.activeElement;if(!list.includes(current)){focus(arcade);return;}const next=roomNavigationTarget(current,list,key);if(next)focus(next);}
+ document.addEventListener('keydown',e=>{
+   if(e.key.startsWith('Arrow')||e.key==='Enter'||e.key===' '){lastKey=performance.now();}
+   if((e.keyCode===96||e.key==='GamepadA')&&!e.repeat){e.preventDefault();lastKey=performance.now();const list=controls();if(list.includes(document.activeElement))document.activeElement.click();else focus(arcade);}
+ });
+ function poll(t){
+   let p;try{p=Array.from(navigator.getGamepads?navigator.getGamepads():[]).find(p=>p&&p.connected);}catch(e){}
+   if(p&&!document.hidden){
+     const pressed=i=>!!(p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.5));
+     const x=pressed(14)?-1:pressed(15)?1:p.axes[0]||0;
+     const y=pressed(12)?-1:pressed(13)?1:p.axes[1]||0;
+     const direction=Math.max(Math.abs(x),Math.abs(y))<.5?'':Math.abs(x)>Math.abs(y)?(x<0?'ArrowLeft':'ArrowRight'):(y<0?'ArrowUp':'ArrowDown');
+     if(direction&&(direction!==held||t>=nextRepeat)){if(t-lastKey>140)move(direction);nextRepeat=t+(direction===held?180:340);}
+     held=direction;
+     const a=pressed(0);if(a&&!wasA&&t-lastKey>140){const list=controls();if(list.includes(document.activeElement))document.activeElement.click();else focus(arcade);}wasA=a;
+   }else{held='';wasA=false;}
+   requestAnimationFrame(poll);
+ }
+ requestAnimationFrame(poll);
+});
+</script></body>
 </html>
 
