@@ -64,7 +64,7 @@
 #scoreLetters button{font:bold clamp(24px,6vh,44px) monospace;min-width:54px;padding:4px 12px}
 #scoreLetters .active{background:#dfb768;color:#17130f;outline:2px solid #fff1d8}
 #scoreTable{width:100%;border-collapse:collapse;margin:8px auto;font:bold clamp(12px,2.6vh,18px) monospace}
-#scoreTable td{padding:3px 8px;border-bottom:1px solid #b29b6444}#scoreTable td:last-child{text-align:right}
+#scoreTable td{padding:3px 8px;border-bottom:1px solid #b29b6444}#scoreTable td:nth-child(3),#scoreTable td:nth-child(6){text-align:right}#scoreTable td:nth-child(4){border-left:1px solid #dfb76866}
 #scoreActions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 #scoreTip{font-size:clamp(11px,2.4vh,15px);margin:5px 0}
 #menu .best-label{font:600 clamp(9px,1.8vh,14px) monospace;color:#ffe1a1}
@@ -88,7 +88,7 @@ function saveBest(g,n){try{localStorage.setItem('retro-pilot-best-'+g,Math.max(n
 const scoreMemory={}, scoreBox=$('#scores'), letterButtons=Array.from(document.querySelectorAll('#scoreLetters button')), alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 let scoreMode='',initials=[0,0,0],letterIndex=0,scoreNavAt=0,scoreRelease=false,scoreGame=null,scoreFocus=null,scoreValue=0;
 function leaderboard(g){
- if(scoreMemory[g])return scoreMemory[g].slice();
+ if(scoreMemory[g]){const rows=scoreMemory[g].slice(),old=readBest(g);if(old>0&&!rows.some(e=>e.score>=old))rows.push({name:'OLD',score:old});return rows.sort((a,b)=>b.score-a.score).slice(0,10);}
  let rows=[];try{const data=JSON.parse(localStorage.getItem('retro-scoreboard-v1-'+g)||'[]');if(Array.isArray(data))rows=data.filter(e=>e&&/^[A-Z]{3}$/.test(e.name)&&Number.isFinite(e.score)&&e.score>0).sort((a,b)=>b.score-a.score).slice(0,10);}catch(e){}
  // Preserve anonymous legacy record when it is not represented in the table.
  const old=readBest(g);if(old>0&&!rows.some(e=>e.score>=old))rows.push({name:'OLD',score:old});
@@ -105,7 +105,7 @@ function renderScores(){
  for(let i=0;i<3;i++){letterButtons[i].textContent=alphabet[initials[i]];letterButtons[i].classList.toggle('active',i===letterIndex);}
  $('#scoreTable').textContent='';
  const rows=leaderboard(scoreGame);if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.textContent='No scores yet';tr.appendChild(td);$('#scoreTable').appendChild(tr);}
- rows.slice(0,5).forEach((row,i)=>{const tr=document.createElement('tr');for(const val of [i+1,row.name,row.score.toLocaleString()]){const td=document.createElement('td');td.textContent=val;tr.appendChild(td);}$('#scoreTable').appendChild(tr);});
+ for(let i=0;i<Math.min(5,rows.length);i++){const tr=document.createElement('tr');for(const rank of [i,i+5]){const row=rows[rank];for(const val of row?[rank+1,row.name,row.score.toLocaleString()]:['','','']){const td=document.createElement('td');td.textContent=val;tr.appendChild(td);}}$('#scoreTable').appendChild(tr);}
 }
 function openScores(g,entry=false,n=0){scoreFocus=document.activeElement;scoreGame=g;scoreValue=n;scoreMode=entry?'entry':'view';initials=[0,0,0];letterIndex=0;scoreRelease=true;scoreBox.hidden=false;keys.clear();renderScores();(entry?letterButtons[0]:$('#scoreSkip')).focus();}
 function closeScores(save=false){
