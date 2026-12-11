@@ -75,7 +75,7 @@
 @media (orientation:landscape){.arcade-header-tools{flex-wrap:nowrap}#arcadeRefresh{padding:6px 12px;font-size:clamp(10px,2.1vh,15px)}}
 @media (orientation:landscape){#menu{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}#menu strong{font-size:clamp(12px,2.5vh,22px)}#menu svg{max-height:45%}#menu small{line-height:1.15}}
 @media (orientation:landscape){#menu{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(102px,1fr));min-height:0;flex:1 0 auto;gap:6px}#menu svg{max-height:42%}#menu strong{font-size:clamp(11px,2.15vh,20px)}#menu small,#menu span{font-size:clamp(9px,1.5vh,12px)}#menu button{gap:2px;padding:4px 8px}}
-</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · V1.10</div><h1>Chris's Retro Arcade</h1></div><div class="arcade-header-tools"><button id="arcadeRefresh" type="button" aria-label="Refresh Retro Arcade">↻ REFRESH</button><a id="home" href="./games.html?v=4.10">GAME ROOM</a></div></header><p>Original arcade games · X / Square or keyboard X: cabinet high scores · Top 10 saved on this TV.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
+</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · V1.11</div><h1>Chris's Retro Arcade</h1></div><div class="arcade-header-tools"><button id="arcadeRefresh" type="button" aria-label="Refresh Retro Arcade">↻ REFRESH</button><a id="home" href="./games.html?v=4.11">GAME ROOM</a></div></header><p>Original arcade games · X / Square or keyboard X: cabinet high scores · Top 10 saved on this TV.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
 <section id="menu" aria-label="Choose a game">
 <button data-game="pong"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#182e3b"/><rect x="15" y="9" width="210" height="92" rx="3" fill="#407f8a" stroke="#acd9ca" stroke-width="2"/><path d="M89 9v92m62-92v92M15 55h74m62 0h74M120 9v92" stroke="#e5efdc" stroke-width="1.5"/><path d="M120 9v92" stroke="#c1e7e1" stroke-width="3" stroke-dasharray="3 3"/><g transform="translate(46 33) rotate(-25)"><rect x="-5" y="13" width="10" height="24" rx="3" fill="#d6b489"/><rect x="-19" y="-22" width="38" height="40" rx="10" fill="#e2a564" stroke="#ffdcab" stroke-width="2"/><path d="M-10-12h20M-10-5h20" stroke="#795b58" stroke-width="2"/></g><g transform="translate(192 58) rotate(27)"><rect x="-5" y="13" width="10" height="24" rx="3" fill="#d6b489"/><rect x="-19" y="-22" width="38" height="40" rx="10" fill="#6bc5cc" stroke="#c7f6e9" stroke-width="2"/></g><circle cx="122" cy="43" r="11" fill="#e4f17c" stroke="#faf7b3" stroke-width="2"/><g fill="#71894b"><circle cx="117" cy="39" r="2"/><circle cx="126" cy="40" r="2"/><circle cx="121" cy="48" r="2"/></g></svg><strong>Neon Paddle</strong><small>Pickleball · 1–2 local players</small><span>PLAY NOW</span></button>
 <button data-game="brick"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#21364a"/><path d="M0 65Q120 20 240 65V110H0" fill="#4c7957"/><path d="M0 87L120 40 240 87 120 110Z" fill="#a57555"/><g stroke="#f7d7aa" stroke-width="1.4" fill="#ad7c62"><rect x="23" y="10" width="46" height="14"/><rect x="73" y="10" width="46" height="14"/><rect x="123" y="10" width="46" height="14"/><rect x="173" y="10" width="46" height="14"/><rect x="23" y="28" width="46" height="14"/><rect x="123" y="28" width="46" height="14"/></g><g transform="rotate(-12 120 88)"><path d="M63 91H89L144 83Q158 83 158 91T144 99L89 94H63Z" fill="#e6bd82" stroke="#805d46" stroke-width="2"/><path d="M65 91h22" stroke="#66505a" stroke-width="4"/></g><circle cx="124" cy="65" r="11" fill="#fff0d9" stroke="#c9b59c" stroke-width="2"/><path d="M117 56q9 10 0 18m14-18q-9 10 0 18" fill="none" stroke="#c46a69" stroke-width="1.5"/></svg><strong>Brick Bash</strong><small>Baseball bat · Break the outfield wall</small><span>PLAY NOW</span></button>
@@ -290,22 +290,36 @@ function drawDefender(s){
 // Three distinct racing stages, fixed world hazards, traction and readable warning signs.
 const RACE_LAP=3600,RACE_VIEW=900;
 const rStages=['SUNSET COAST','RAIN & FOG','MIDNIGHT RUN'];
+const rEffects={water:{duration:.55,factor:.72,cap:.65,label:'WATER — BRIEF SLOWDOWN'},oil:{duration:.85,factor:.93,cap:1,label:'GREASE — HOLD ON!'},cone:{duration:1.5,factor:.55,cap:.48,label:'CONE — RECOVERING'},barrel:{duration:2.4,factor:.32,cap:.30,label:'BARREL — HEAVY COLLISION'},traffic:{duration:1.8,factor:.45,cap:.40,label:'TRAFFIC — RECOVERING'}};
+function rImpact(s,type){
+ const e=rEffects[type];s.speed*=e.factor;
+ // Independent timers: oil never erases an existing speed penalty.
+ if(type==='oil'){s.slip=e.duration;s.slipDir=s.lane>0?-1:1;s.slipPhase=0;}
+ else if(s.slow<=0||e.cap<=s.slowCap){s.slow=e.duration;s.slowCap=e.cap;s.slowType=type;}
+ s.crash=Math.max(s.crash,type==='oil'?0:e.duration);rWarn(s,e.label);
+}
+
 function rCurve(z){return Math.sin(z/245)*.66+Math.sin(z/510+1)*.49+Math.sin(z/1130)*.25;}
 function rStage(s){return Math.min(2,Math.floor(s.distance/RACE_LAP));}
 function initRace(s){
  const hazards=[];for(let lap=0;lap<3;lap++)for(let i=0;i<12;i++){const type=['water','oil','barrel','cone'][(i+lap)%4];hazards.push({z:lap*RACE_LAP+310+i*265,lane:[-.64,.05,.64][(i*2+lap)%3],type,hit:false});if(i%4===2)hazards.push({z:lap*RACE_LAP+310+i*265,lane:[.05,.64,-.64][(i*2+lap)%3],type:'cone',hit:false});}
- Object.assign(s,{distance:0,speed:0,lane:0,remaining:47,lap:1,boost:100,crash:0,slip:0,slipDir:1,warning:'SUNSET COAST',warnTime:3,passed:0,hazards,traffic:Array.from({length:14},(_,i)=>({z:360+i*230,lane:[-.64,0,.64][i%3],speed:65+i%4*13,color:['#d88174','#7dbacb','#d9bc70','#a5a1cf'][i%4]}))});
+ Object.assign(s,{distance:0,speed:0,lane:0,remaining:47,lap:1,boost:100,crash:0,slip:0,slipDir:1,slipPhase:0,slow:0,slowCap:1,slowType:'',warning:'SUNSET COAST',warnTime:3,passed:0,hazards,traffic:Array.from({length:14},(_,i)=>({z:360+i*230,lane:[-.64,0,.64][i%3],speed:65+i%4*13,color:['#d88174','#7dbacb','#d9bc70','#a5a1cf'][i%4]}))});
  $('#help').textContent='Steer: left/right · Up: accelerate · Down: brake · A/Cross/OK: turbo · Avoid oil, water and obstacles · Menu: pause';
 }
 function rWarn(s,msg){s.warning=msg;s.warnTime=2.1;}
 function stepRace(s,p,dt){
- const dx=horiz(p)||k('arrowleft','arrowright')||k('a','d'),dy=vert(p)||k('arrowup','arrowdown')||k('w','s'),boost=(button(p,0)||keys.has(' '))&&s.boost>0&&s.slip<=0;
- const target=dy>.4?48:boost?285:dy<-.4?235:175;
- s.speed+=(target-s.speed)*Math.min(1,dt*(s.crash>0?.7:1.6));s.boost=clamp(s.boost+(boost?-30:8)*dt,0,100);s.crash=Math.max(0,s.crash-dt);s.slip=Math.max(0,s.slip-dt);s.warnTime=Math.max(0,s.warnTime-dt);
- s.lane+=dx*dt*(s.slip>0?.55:1.15+s.speed/230)-rCurve(s.distance)*s.speed/365*dt+(s.slip>0?s.slipDir*.52*dt:0);s.lane=clamp(s.lane,-1.24,1.24);if(Math.abs(s.lane)>.95)s.speed*=Math.pow(.27,dt);
+ const dx=horiz(p)||k('arrowleft','arrowright')||k('a','d'),dy=vert(p)||k('arrowup','arrowdown')||k('w','s'),boost=(button(p,0)||keys.has(' '))&&s.boost>0&&s.slip<=0&&s.slow<=0;
+ const normalTarget=dy>.4?48:boost?285:dy<-.4?235:175;
+ const target=s.slow>0?Math.min(normalTarget,235*s.slowCap):normalTarget;
+ s.speed+=(target-s.speed)*Math.min(1,dt*(s.slow>0?5:2.7));if(s.slow>0)s.speed=Math.min(s.speed,235*s.slowCap);
+ s.boost=clamp(s.boost+(boost?-30:8)*dt,0,100);s.crash=Math.max(0,s.crash-dt);s.warnTime=Math.max(0,s.warnTime-dt);
+ if(s.slip>0){s.slipPhase+=dt;s.lane+=dt*(s.slipDir*1.9*Math.cos(s.slipPhase*10)+dx*.28);}
+ else{s.lane+=dx*dt*(1.15+s.speed/230)-rCurve(s.distance)*s.speed/365*dt;}
+ s.lane=clamp(s.lane,-1.24,1.24);if(Math.abs(s.lane)>.95)s.speed*=Math.pow(.27,dt);
+ s.slip=Math.max(0,s.slip-dt);s.slow=Math.max(0,s.slow-dt);if(s.slow<=0){s.slowCap=1;s.slowType='';}
  const old=s.distance;s.distance+=s.speed*dt;s.remaining-=dt;
- for(const h of s.hazards){if(h.hit||h.z<old-25||h.z>s.distance+18)continue;if(Math.abs(h.lane-s.lane)<(h.type==='water'?.28:.20)){h.hit=true;s.crash=.8;if(h.type==='oil'||h.type==='water'){s.slip=h.type==='oil'?1.65:1.05;s.slipDir=s.lane>h.lane?1:-1;s.speed*=h.type==='oil'?.52:.7;s.remaining-=h.type==='oil'?2:1;rWarn(s,h.type==='oil'?'OIL SLICK! STEERING LOST':'WATER! HYDROPLANING');}else{s.speed*=.35;s.remaining-=3;rWarn(s,h.type==='barrel'?'BARREL COLLISION!':'CONE COLLISION!');}}else if(h.z<=s.distance){h.hit=true;s.passed++;}}
- for(const t of s.traffic){t.z+=t.speed*dt;let rel=t.z-s.distance;if(rel<-40){t.z+=RACE_LAP;rel=t.z-s.distance;s.passed++;}if(rel>=-8&&rel<30&&Math.abs(t.lane-s.lane)<.20&&s.crash<=0){s.crash=1.2;s.speed*=.43;s.remaining-=3;rWarn(s,'TRAFFIC COLLISION!');}}
+ for(const h of s.hazards){if(h.hit||h.z<old-25||h.z>s.distance+18)continue;if(Math.abs(h.lane-s.lane)<(h.type==='water'?.28:.20)){h.hit=true;rImpact(s,h.type);}else if(h.z<=s.distance){h.hit=true;s.passed++;}}
+ for(const t of s.traffic){t.z+=t.speed*dt;let rel=t.z-s.distance;if(rel<-40){t.z+=RACE_LAP;rel=t.z-s.distance;s.passed++;}if(rel>=-8&&rel<30&&Math.abs(t.lane-s.lane)<.20&&s.crash<=0){rImpact(s,'traffic');}}
  const lap=Math.floor(s.distance/RACE_LAP)+1;if(lap>s.lap){s.remaining+=22;s.lap=lap;if(lap<=3)rWarn(s,rStages[lap-1]);}
  s.score=Math.floor(s.distance/3)+s.passed*35;if(s.distance>=RACE_LAP*3){s.score+=Math.floor(Math.max(0,s.remaining)*20);finish('CHECKERED FLAG!');}else if(s.remaining<=0)finish('TIME UP');
 }
@@ -333,10 +347,10 @@ function drawRace(s){
  objects.sort((a,b)=>b.z-a.z);for(const o of objects){const p=rProjection(s,o.z-s.distance),size=p.t*p.t;if(o.kind==='car')rCar(p.center+o.obj.lane*p.half,p.y,Math.max(5,size*73),o.obj.color);else if(o.kind==='hazard')rHazard(s,o.obj);else{const x=p.center+p.half+25*size,y=p.y;if(Math.round(o.z/115)%3===0){rect(x,y-43*size,3*size,43*size,night?'#616b72':'#8d8578');dEllipse(x,y-44*size,11*size,3*size,night?'#f5e4aa':'#b5bac0');if(night)dEllipse(x,y-43*size,20*size,12*size,'#e8c97520');}else if(size>.02)dTree(x,y,55*size);if(stage===0)rect(p.center-p.half-12*size,y-11*size,3*size,11*size,'#d5d1b5');}}
  if(night){const beam=ctx.createLinearGradient(0,125,0,330);beam.addColorStop(0,'#f4e5ab00');beam.addColorStop(1,'#f4e5ab32');dPoly([[W/2-28,325],[W/2-116,153],[W/2+116,153],[W/2+28,325]],beam);}
  if(fog){const mist=ctx.createLinearGradient(0,112,0,280);mist.addColorStop(0,'#c3d0d5b8');mist.addColorStop(1,'#c3d0d500');rect(0,112,W,168,mist);ctx.strokeStyle='#dbe6e46b';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<45;i++){const x=(i*97+s.time*190)%W,y=(i*47+s.time*320)%H;ctx.moveTo(x,y);ctx.lineTo(x-5,y+12);}ctx.stroke();}
- const drift=s.slip>0?Math.sin(s.time*14)*9:0;if(!s.crash||Math.floor(s.time*14)%3!==0)rMinivan(W/2+drift,337,105);
- if(s.slip>0||s.crash>0){for(let i=0;i<8;i++)dEllipse(W/2-45+i*12,342+(i%2)*4,7,3,'#c6ccd16b');}
+ const drift=s.slip>0?Math.sin(s.slipPhase*13)*24:0;ctx.save();ctx.translate(W/2+drift,337);if(s.slip>0)ctx.rotate(Math.sin(s.slipPhase*12)*.22);else if(s.slow>0&&s.slowType!=='water')ctx.rotate(Math.sin(s.time*20)*.035);rMinivan(0,0,105);ctx.restore();
+ if(s.slip>0||s.slow>0){for(let i=0;i<8;i++)dEllipse(W/2-45+i*12,342+(i%2)*4,7,3,s.slowType==='water'?'#a8d9ef88':s.slip>0?'#d0ccbb66':'#c6ccd16b');}
  bevel(8,8,116,13,'#283544');rect(11,11,110*s.boost/100,7,'#e7b66b');questText('TURBO',8,35,'#f5dfb1',10);
- ctx.fillStyle='#13202bdc';ctx.fillRect(174,6,292,23);ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillStyle='#f6e2b1';ctx.fillText(s.warnTime>0?s.warning:rStages[stage],W/2,22);
+ ctx.fillStyle='#13202bdc';ctx.fillRect(174,6,292,23);ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillStyle='#f6e2b1';ctx.fillText(s.slip>0?'GREASE — HOLD ON!':s.slow>0?rEffects[s.slowType].label:s.warnTime>0?s.warning:rStages[stage],W/2,22);if(s.slip>0||s.slow>0){const t=s.slip>0?s.slip:s.slow,total=s.slip>0?rEffects.oil.duration:rEffects[s.slowType].duration;rect(174,30,292,4,'#29333b');rect(174,30,292*clamp(t/total,0,1),4,'#f0b870');}
  const next=s.hazards.find(h=>h.z>s.distance+18&&h.z-s.distance<245&&!h.hit);if(next&&s.warnTime<=0){ctx.font='bold 12px monospace';ctx.fillStyle='#ffe4a1';ctx.fillText(next.type.toUpperCase()+' AHEAD',W/2,43);}
  return 'Score '+s.score+' · Lap '+Math.min(3,s.lap)+'/3 · '+Math.max(0,Math.ceil(s.remaining))+'s · '+Math.round(s.speed*.65)+' MPH';
 }
