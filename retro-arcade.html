@@ -33,7 +33,25 @@
  body.playing header div div{display:none}
 }
 @media (orientation:portrait){#stage{display:block}#screen{height:auto}}
-</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · TEST V1.1</div><h1>Chris's Retro Arcade</h1></div><a id="home" href="./games.html">GAME ROOM</a></header><p>Original arcade games. No downloads, game files or paid subscriptions.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
+/* V1.2: a TV-sized arcade with no off-screen game controls. */
+#menu button{min-width:0}
+#menu button:focus,#home:focus{outline-offset:-4px;box-shadow:inset 0 0 0 3px #fff2aa}
+@media (orientation:landscape){
+ html,body{height:100%;overflow:auto}
+ main{height:100vh;height:100dvh;min-height:0;padding:2vh 2.5vw;overflow:auto}
+ #menu{min-height:160px;grid-template-rows:minmax(0,1fr)}
+ #menu button{justify-content:space-evenly;min-height:0}
+ #menu svg{flex:none;max-height:52%;height:auto}
+ body.playing{overflow:hidden}
+ body.playing main{padding:0;overflow:hidden}
+ body.playing main>header,body.playing #status{display:none}
+ body.playing #play:not([hidden]){position:fixed;inset:0;display:flex;gap:0;margin:0;background:#0b141b;z-index:5}
+ body.playing #gamebar{padding:1vh 2vw;background:#191610;border-bottom:1px solid #92743d}
+ body.playing #stage{border:0;border-radius:0;flex:1;min-height:0}
+ body.playing #screen{width:100%;height:100%;object-fit:contain}
+ body.playing #help{padding:.8vh 2vw;text-align:center;background:#191610;font-size:clamp(10px,2vh,15px)}
+}
+</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · TEST V1.2</div><h1>Chris's Retro Arcade</h1></div><a id="home" href="./games.html">GAME ROOM</a></header><p>Original arcade games. No downloads, game files or paid subscriptions.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
 <section id="menu" aria-label="Choose a game">
 <button data-game="pong"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#10252a"/><path d="M120 0V110" stroke="#d5cba4" stroke-dasharray="5 7"/><rect x="22" y="24" width="7" height="42" fill="#f5d69f"/><rect x="211" y="45" width="7" height="42" fill="#83d8e0"/><circle cx="106" cy="65" r="5" fill="#fff"/><path d="M76 45L100 61" stroke="#b1d6c9" stroke-width="2"/></svg><strong>Neon Paddle</strong><small>1 player vs CPU or 2 local players</small><span>PLAY NOW</span></button>
 <button data-game="brick"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#201729"/><g fill="#dc895c"><rect x="24" y="12" width="44" height="13"/><rect x="72" y="12" width="44" height="13"/><rect x="120" y="12" width="44" height="13"/><rect x="168" y="12" width="44" height="13"/></g><g fill="#76c8be"><rect x="24" y="29" width="44" height="13"/><rect x="72" y="29" width="44" height="13"/><rect x="168" y="29" width="44" height="13"/></g><circle cx="134" cy="63" r="5" fill="#fff"/><rect x="94" y="94" width="48" height="6" fill="#f5d69f"/></svg><strong>Brick Bash</strong><small>1 player · Clear every brick</small><span>PLAY NOW</span></button>
@@ -47,7 +65,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>
 const readBest=g=>{try{return Number(localStorage.getItem('retro-pilot-best-'+g))||0}catch(e){return 0}};
 function saveBest(g,n){try{localStorage.setItem('retro-pilot-best-'+g,Math.max(n,readBest(g)))}catch(e){}}
 function newBall(){return{x:W/2-4,y:H/2-4,w:8,h:8,vx:Math.random()<.5?-235:235,vy:145}}
-function init(g){document.body.classList.add('playing');game=g;menu.hidden=true;play.hidden=false;lastHUD='';last=performance.now();keys.clear();state={score:0,done:false,reason:'',time:0};if(g==='pong'){Object.assign(state,{p1:130,p2:130,a:0,b:0,ball:newBall()});$('#help').textContent='Move: left stick up/down or D-pad. P1 keyboard W/S or arrows; P2 uses second controller or I/K. First to 7. B/Circle or Escape: menu.';}else if(g==='brick'){Object.assign(state,{x:270,lives:3,ball:{x:315,y:275,w:10,h:10,vx:160,vy:-225},bricks:[]});for(let r=0;r<5;r++)for(let c=0;c<10;c++)state.bricks.push({x:30+c*58,y:28+r*20,w:53,h:15,r});$('#help').textContent='Move: left stick, D-pad or arrow keys. Clear all bricks. B/Circle or Escape: menu.';}else{Object.assign(state,{x:300,bullets:[],enemies:[],dir:1,fire:0});for(let r=0;r<4;r++)for(let c=0;c<9;c++)state.enemies.push({x:80+c*48,y:35+r*32,w:24,h:18});$('#help').textContent='Move: left stick, D-pad or arrows. Fire: A / Cross or Space. B / Circle or Escape: menu.';}canvas.setAttribute('aria-label',g+' game');document.activeElement.blur();}
+function init(g){document.body.classList.add('playing');game=g;menu.hidden=true;play.hidden=false;lastHUD='';last=performance.now();keys.clear();state={score:0,done:false,reason:'',time:0};if(g==='pong'){Object.assign(state,{p1:130,p2:130,a:0,b:0,ball:newBall()});$('#help').textContent='Move: left stick up/down or D-pad. P1 keyboard W/S or arrows; P2 uses second controller or I/K. First to 7. B/Circle: menu · Y/Triangle: restart.';}else if(g==='brick'){Object.assign(state,{x:270,lives:3,ball:{x:315,y:275,w:10,h:10,vx:160,vy:-225},bricks:[]});for(let r=0;r<5;r++)for(let c=0;c<10;c++)state.bricks.push({x:30+c*58,y:28+r*20,w:53,h:15,r});$('#help').textContent='Move: left stick, D-pad or arrow keys. Clear all bricks. B/Circle: menu · Y/Triangle: restart.';}else{Object.assign(state,{x:300,bullets:[],enemies:[],dir:1,fire:0});for(let r=0;r<4;r++)for(let c=0;c<9;c++)state.enemies.push({x:80+c*48,y:35+r*32,w:24,h:18});$('#help').textContent='Move: left stick, D-pad or arrows. Fire: A / Cross or Space. B/Circle: menu · Y/Triangle: restart.';}canvas.setAttribute('aria-label',g+' game');document.activeElement.blur();}
 function leave(){document.body.classList.remove('playing');game=null;state=null;keys.clear();play.hidden=true;menu.hidden=false;choices[0].focus();}
 function finish(reason){state.done=true;state.reason=reason;if(game!=='pong')saveBest(game,state.score);}
 function getPads(){try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(p=>p&&p.connected)}catch(e){return[]}}
@@ -57,10 +75,10 @@ function horiz(p){return button(p,14)?-1:button(p,15)?1:axis(p,0)}
 function vert(p){return button(p,12)?-1:button(p,13)?1:axis(p,1)}
 function k(a,b){return Number(keys.has(b))-Number(keys.has(a))}
 function edge(p,i){return button(p,i)&&!(prev[p.index]||[])[i]}
-function menuMove(dir){const controls=[...choices,$('#home')];const current=controls.indexOf(document.activeElement);controls[(Math.max(-1,current)+dir+controls.length)%controls.length].focus();}
+function menuMove(dir){const controls=[...choices,$('#home')];const current=controls.indexOf(document.activeElement);const next=controls[current<0?0:(current+dir+controls.length)%controls.length];next.focus();next.scrollIntoView({block:"nearest",inline:"nearest"});}
 function updatePads(t){padList=getPads();const p=padList[0];const msg=p?padList.length+' controller'+(padList.length===1?'':'s')+' connected · '+(/xbox/i.test(p.id)?'Xbox':/dual|playstation|sony/i.test(p.id)?'PlayStation':'Gamepad')+' · '+(p.mapping==='standard'?'Standard mapping':'Unverified mapping'):'No controller detected · Pair in Fire TV settings, then press A / Cross';if(msg!==lastStatus){$('#connection').textContent=msg;lastStatus=msg;}
 const x=horiz(p),y=vert(p),inputs=[];if(x<-.23)inputs.push('LEFT');if(x>.23)inputs.push('RIGHT');if(y<-.23)inputs.push('UP');if(y>.23)inputs.push('DOWN');if(button(p,0))inputs.push('A / CROSS');if(button(p,1))inputs.push('B / CIRCLE');if(button(p,9))inputs.push('MENU');const label='Input: '+(inputs.join(' + ')||(p?'ready — move stick':'waiting'));if($('#input').textContent!==label)$('#input').textContent=label;
-if(p){if(!game){const d=horiz(p)||vert(p);if(Math.abs(d)>.5&&t-navAt>230){menuMove(d>0?1:-1);navAt=t;}if(edge(p,0)){const active=document.activeElement;if(choices.includes(active)||active===$('#home'))active.click();else choices[0].focus();}}else if(edge(p,1)){leave();}else if(state.done&&edge(p,0)){init(game);}}
+if(p){if(!game){const d=horiz(p)||vert(p);if(Math.abs(d)>.5&&t-navAt>230){menuMove(d>0?1:-1);navAt=t;}if(edge(p,0)){const active=document.activeElement;if(choices.includes(active)||active===$('#home'))active.click();else choices[0].focus();}}else if(edge(p,1)){leave();}else if(edge(p,3)||(state.done&&edge(p,0))){init(game);}}
 prev={};for(const p of padList)prev[p.index]=p.buttons.map(b=>b.pressed||b.value>.5);}
 function step(dt){const s=state,p=padList[0],p2=padList[1];s.time+=dt;if(s.done)return;
 if(game==='pong'){let a=vert(p)||k('w','s')||k('arrowup','arrowdown'), b=vert(p2)||k('i','k');s.p1=clamp(s.p1+a*285*dt,0,H-74);if(p2||keys.has('i')||keys.has('k'))s.p2=clamp(s.p2+b*285*dt,0,H-74);else s.p2=clamp(s.p2+clamp((s.ball.y-s.p2-37)*4,-205,205)*dt,0,H-74);const o=s.ball;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y<0||o.y>H-o.h){o.y=clamp(o.y,0,H-o.h);o.vy*=-1;}for(const [x,y,dir] of [[20,s.p1,1],[W-30,s.p2,-1]]){if(o.vx*dir<0&&hit(o,{x,y,w:10,h:74})){o.x=dir>0?x+10:x-o.w;o.vx=dir*Math.min(Math.abs(o.vx)*1.06,410);o.vy=clamp((o.y+4-y-37)*7,-255,255);}}if(o.x<-15||o.x>W+15){if(o.x<0)s.b++;else s.a++;if(s.a===7||s.b===7)finish(s.a===7?'PLAYER 1 WINS':'PLAYER 2 / CPU WINS');else s.ball=newBall();}}
