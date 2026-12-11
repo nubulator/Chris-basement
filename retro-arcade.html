@@ -75,7 +75,7 @@
 @media (orientation:landscape){.arcade-header-tools{flex-wrap:nowrap}#arcadeRefresh{padding:6px 12px;font-size:clamp(10px,2.1vh,15px)}}
 @media (orientation:landscape){#menu{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}#menu strong{font-size:clamp(12px,2.5vh,22px)}#menu svg{max-height:45%}#menu small{line-height:1.15}}
 @media (orientation:landscape){#menu{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(102px,1fr));min-height:0;flex:1 0 auto;gap:6px}#menu svg{max-height:42%}#menu strong{font-size:clamp(11px,2.15vh,20px)}#menu small,#menu span{font-size:clamp(9px,1.5vh,12px)}#menu button{gap:2px;padding:4px 8px}}
-</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · V1.12</div><h1>Chris's Retro Arcade</h1></div><div class="arcade-header-tools"><button id="arcadeRefresh" type="button" aria-label="Refresh Retro Arcade">↻ REFRESH</button><a id="home" href="./games.html?v=4.12">GAME ROOM</a></div></header><p>Original arcade games · X / Square or keyboard X: cabinet high scores · Top 10 saved on this TV.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
+</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · V1.13</div><h1>Chris's Retro Arcade</h1></div><div class="arcade-header-tools"><button id="arcadeRefresh" type="button" aria-label="Refresh Retro Arcade">↻ REFRESH</button><a id="home" href="./games.html?v=4.13">GAME ROOM</a></div></header><p>Original arcade games · X / Square or keyboard X: cabinet high scores · Top 10 saved on this TV.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
 <section id="menu" aria-label="Choose a game">
 <button data-game="pong"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#182e3b"/><rect x="15" y="9" width="210" height="92" rx="3" fill="#407f8a" stroke="#acd9ca" stroke-width="2"/><path d="M89 9v92m62-92v92M15 55h74m62 0h74M120 9v92" stroke="#e5efdc" stroke-width="1.5"/><path d="M120 9v92" stroke="#c1e7e1" stroke-width="3" stroke-dasharray="3 3"/><g transform="translate(46 33) rotate(-25)"><rect x="-5" y="13" width="10" height="24" rx="3" fill="#d6b489"/><rect x="-19" y="-22" width="38" height="40" rx="10" fill="#e2a564" stroke="#ffdcab" stroke-width="2"/><path d="M-10-12h20M-10-5h20" stroke="#795b58" stroke-width="2"/></g><g transform="translate(192 58) rotate(27)"><rect x="-5" y="13" width="10" height="24" rx="3" fill="#d6b489"/><rect x="-19" y="-22" width="38" height="40" rx="10" fill="#6bc5cc" stroke="#c7f6e9" stroke-width="2"/></g><circle cx="122" cy="43" r="11" fill="#e4f17c" stroke="#faf7b3" stroke-width="2"/><g fill="#71894b"><circle cx="117" cy="39" r="2"/><circle cx="126" cy="40" r="2"/><circle cx="121" cy="48" r="2"/></g></svg><strong>Neon Paddle</strong><small>Pickleball · 1–2 local players</small><span>PLAY NOW</span></button>
 <button data-game="brick"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#21364a"/><path d="M0 65Q120 20 240 65V110H0" fill="#4c7957"/><path d="M0 87L120 40 240 87 120 110Z" fill="#a57555"/><g stroke="#f7d7aa" stroke-width="1.4" fill="#ad7c62"><rect x="23" y="10" width="46" height="14"/><rect x="73" y="10" width="46" height="14"/><rect x="123" y="10" width="46" height="14"/><rect x="173" y="10" width="46" height="14"/><rect x="23" y="28" width="46" height="14"/><rect x="123" y="28" width="46" height="14"/></g><g transform="rotate(-12 120 88)"><path d="M63 91H89L144 83Q158 83 158 91T144 99L89 94H63Z" fill="#e6bd82" stroke="#805d46" stroke-width="2"/><path d="M65 91h22" stroke="#66505a" stroke-width="4"/></g><circle cx="124" cy="65" r="11" fill="#fff0d9" stroke="#c9b59c" stroke-width="2"/><path d="M117 56q9 10 0 18m14-18q-9 10 0 18" fill="none" stroke="#c46a69" stroke-width="1.5"/></svg><strong>Brick Bash</strong><small>Baseball bat · Break the outfield wall</small><span>PLAY NOW</span></button>
@@ -357,13 +357,13 @@ function drawRace(s){
 // Brawlers: distinct anticipation, actual strike frames, recoil and counters.
 const bOpp=[{name:'THE HUMAN BEER KEG',hp:8,tempo:1.15,skin:'#d3a07c',gear:'#ba7652',hair:'#754a39',width:1.18},{name:'CAPTAIN KHAKI',hp:11,tempo:.94,skin:'#d8b28d',gear:'#bba172',hair:'#77694c',width:.94},{name:'DISCO DAVE',hp:14,tempo:.76,skin:'#bd8d73',gear:'#8d6fae',hair:'#403346',width:1}];
 // Three timed rounds per opponent, scored on effective punches and knockdowns.
-const B_ROUND_SECONDS=45,B_BREAK_SECONDS=3,B_COUNT_SECONDS=10;
+const B_ROUND_SECONDS=45,B_BREAK_SECONDS=6,B_COUNT_SECONDS=10,B_INTRO_SECONDS=5,B_CARD_SECONDS=4;
 function bStartRound(s){
- const o=bOpp[s.round];Object.assign(s,{phase:'wait',timer:1.2,roundClock:B_ROUND_SECONDS,attack:0,punch:0,cool:0,flash:0,impact:0,result:'',counter:0,message:'ROUND '+s.boutRound+' — FIGHT!',streak:0,roundLanded:0,roundTaken:0,roundPlayerDown:0,roundEnemyDown:0});
+ const o=bOpp[s.round];Object.assign(s,{phase:'card',sceneClock:B_CARD_SECONDS,timer:1.2,roundClock:B_ROUND_SECONDS,attack:0,punch:0,cool:0,flash:0,impact:0,result:'',counter:0,message:'ROUND '+s.boutRound+' — FIGHT!',streak:0,roundLanded:0,roundTaken:0,roundPlayerDown:0,roundEnemyDown:0});
  s.enemy=Math.min(o.hp,s.enemy+2);s.hp=Math.min(10,s.hp+2);
 }
-function bStartBout(s){const o=bOpp[s.round];Object.assign(s,{boutRound:1,hp:10,enemy:o.hp,playerDowns:0,enemyDowns:0,judgeYou:0,judgeEnemy:0,scorecards:[],downClock:0,taps:0,tapGoal:0,breakClock:0,breakKind:'',breakText:'',press:!!s.press});bStartRound(s);}
-function initBoxing(s){Object.assign(s,{round:0,side:0,block:false,elapsed:0,press:false});bStartBout(s);$('#help').textContent='A/Cross/OK: punch or tap to rise · B/Circle/Down: block · Left/right: dodge · Menu: pause & exit';}
+function bStartBout(s){const o=bOpp[s.round];Object.assign(s,{boutRound:1,hp:10,enemy:o.hp,playerDowns:0,enemyDowns:0,judgeYou:0,judgeEnemy:0,scorecards:[],downClock:0,taps:0,tapGoal:0,breakClock:0,breakKind:'',breakText:'',press:!!s.press,pressLeft:!!s.pressLeft,hand:1,pose:0,visualSide:0,visualGuard:0});bStartRound(s);s.phase='intro';s.sceneClock=B_INTRO_SECONDS;}
+function initBoxing(s){Object.assign(s,{round:0,side:0,block:false,elapsed:0,press:false});bStartBout(s);$('#help').textContent='X/Square: left punch · A/Cross/OK: right punch or rise · B/Circle: block · Left/right: dodge · Menu: pause';}
 function bAdvance(s,reason){
  s.score+=reason==='KO'?900:600;s.breakKind='advance';s.breakText=reason==='KO'?'KNOCKOUT VICTORY!':'YOU WIN BY DECISION!';s.phase='break';s.breakClock=B_BREAK_SECONDS;
 }
@@ -381,13 +381,15 @@ function bKnockdown(s,player){
  else{s.enemyDowns++;s.roundEnemyDown++;s.phase='enemyDown';s.enemyRise=s.enemyDowns===1?4:s.enemyDowns===2?7:Infinity;s.message='OPPONENT DOWN!';s.score+=300;}
 }
 function stepBoxing(s,p,dt){
- const o=bOpp[s.round],pressed=button(p,0)||keys.has(' '),tap=pressed&&!s.press;s.press=pressed;
+ const o=bOpp[s.round],pressed=button(p,0)||keys.has(' '),leftPressed=button(p,2)||keys.has('x'),tap=pressed&&!s.press,leftTap=leftPressed&&!s.pressLeft;s.press=pressed;s.pressLeft=leftPressed;
  s.side=horiz(p)||k('arrowleft','arrowright');s.block=button(p,1)||keys.has('b')||(vert(p)||k('arrowup','arrowdown'))>.4;s.elapsed+=dt;
+ s.visualSide+=(s.side-s.visualSide)*Math.min(1,dt*12);s.visualGuard+=((s.block?1:0)-s.visualGuard)*Math.min(1,dt*15);
+ if(s.phase==='intro'||s.phase==='card'){s.sceneClock=Math.max(0,s.sceneClock-dt);if(s.sceneClock<=0){if(s.phase==='intro'){s.phase='card';s.sceneClock=B_CARD_SECONDS;}else{s.phase='wait';s.timer=1.2;s.message='FIGHT!';}}return;}
  if(s.phase==='break'){s.breakClock-=dt;if(s.breakClock<=0){if(s.breakKind==='round'){s.boutRound++;bStartRound(s);}else if(s.breakKind==='advance'){s.round++;if(s.round===bOpp.length){finish('ARCADE CHAMPION!');return;}bStartBout(s);}else finish('BOUT LOST — DECISION');}return;}
  if(s.phase==='playerDown'){s.downClock=Math.max(0,s.downClock-dt);if(s.downClock<=0){finish('KNOCKED OUT — COUNT OF 10');return;}if(tap)s.taps++;if(s.taps>=s.tapGoal){s.hp=Math.max(3,7-(s.playerDowns-1));s.phase='wait';s.timer=1.3;s.message='BACK ON YOUR FEET!';s.side=0;s.cool=.2;}return;}
  if(s.phase==='enemyDown'){s.downClock=Math.max(0,s.downClock-dt);if(B_COUNT_SECONDS-s.downClock>=s.enemyRise){s.enemy=Math.max(3,Math.ceil(o.hp*(s.enemyDowns===1?.55:.35)));s.phase='wait';s.timer=1.2;s.message='OPPONENT IS BACK UP!';}else if(s.downClock<=0){bAdvance(s,'KO');}return;}
  s.roundClock=Math.max(0,s.roundClock-dt);s.timer-=dt;s.cool=Math.max(0,s.cool-dt);s.punch=Math.max(0,s.punch-dt);s.flash=Math.max(0,s.flash-dt);s.impact=Math.max(0,s.impact-dt);s.counter=Math.max(0,s.counter-dt);
- if(tap&&s.cool<=0&&!s.block){s.cool=.32;s.punch=.28;if(s.phase==='open'){s.enemy--;s.roundLanded++;s.streak++;s.score+=150+Math.min(5,s.streak)*25;s.counter=.3;s.message='COUNTER HIT!';}else{s.streak=0;s.message='GUARD UP — WAIT!';}}
+ if((tap||leftTap)&&s.cool<=0&&!s.block){s.hand=leftTap?-1:1;s.cool=.32;s.punch=.28;if(s.phase==='open'){s.enemy--;s.roundLanded++;s.streak++;s.score+=150+Math.min(5,s.streak)*25;s.counter=.3;s.message=s.hand<0?'LEFT HAND COUNTER!':'RIGHT HAND COUNTER!';}else{s.streak=0;s.message='GUARD UP — WAIT!';}}
  if(s.enemy<=0){bKnockdown(s,false);return;}
  if(s.roundClock<=0){bEndRound(s);return;}
  if(s.timer>0)return;
@@ -397,25 +399,40 @@ function stepBoxing(s,p,dt){
  else if(s.phase==='strike'){s.phase='open';s.timer=1.38;s.message='COUNTER NOW!';}
  else{s.phase='wait';s.timer=.75;s.message='WATCH THE GLOVES';}
 }
-function bGlove(x,y,w,fill){dEllipse(x,y,w*.56,w*.64,'#2e2533');dEllipse(x,y,w*.51,w*.57,fill);dEllipse(x-w*.15,y-w*.18,w*.3,w*.34,'#ffffff30');dEllipse(x+w*.35,y+w*.14,w*.21,w*.29,fill);bevel(x-w*.35,y+w*.4,w*.7,w*.29,'#423848');}
+function bGlove(x,y,w,fill){dEllipse(x,y,w*.56,w*.64,'#2e2533');const g=ctx.createRadialGradient(x-w*.18,y-w*.24,w*.04,x,y,w*.64);g.addColorStop(0,'#f4d2b4');g.addColorStop(.24,fill);g.addColorStop(1,'#68404b');dEllipse(x,y,w*.51,w*.57,g);dEllipse(x-w*.15,y-w*.18,w*.3,w*.34,'#ffffff18');dEllipse(x+w*.35,y+w*.14,w*.21,w*.29,fill);bevel(x-w*.35,y+w*.4,w*.7,w*.29,'#423848');}
 function bLimb(ax,ay,bx,by,w,skin){ctx.strokeStyle='#44313c';ctx.lineWidth=w+4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.strokeStyle=skin;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.lineCap='butt';}
+function bEase(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+function bRoundWalker(s,num){
+ const t=1-s.sceneClock/B_CARD_SECONDS,x=-70+(W+140)*bEase(t),stride=Math.sin(t*11*Math.PI),y=210+Math.abs(stride)*3;
+ ctx.save();ctx.translate(x,y);dEllipse(0,120,27,7,'#20304477');
+ // Adult ring attendant, athletic event outfit and raised round card.
+ bLimb(-8,53,-13+stride*13,95,12,'#a97c63');bLimb(8,53,13-stride*13,95,12,'#d5ab87');
+ bLimb(-13+stride*13,95,-12+stride*17,116,10,'#a97c63');bLimb(13-stride*13,95,12-stride*17,116,10,'#d5ab87');
+ dEllipse(-9+stride*17,118,12,5,'#e8e4d9');dEllipse(13-stride*17,118,12,5,'#e8e4d9');
+ dPoly([[-19,16],[-15,47],[-23,62],[23,62],[15,47],[19,16]],'#a4b9d1');dPoly([[-19,16],[-15,47],[15,47],[19,16],[0,12]],'#385d86');rect(-15,44,30,5,'#e7ce9e');
+ dEllipse(0,-4,17,22,'#654650');dEllipse(0,0,12,16,'#d7ad8c');dEllipse(-10,-8,7,14,'#654650');dEllipse(10,-8,7,14,'#654650');dEllipse(-4,-1,1.5,1.5,'#3b3643');dEllipse(4,-1,1.5,1.5,'#3b3643');rect(-4,6,8,1,'#a56965');
+ bLimb(-17,20,-33,-8,8,'#d5ab87');bLimb(-33,-8,-35,-45,7,'#d5ab87');bLimb(17,20,33,-8,8,'#d5ab87');bLimb(33,-8,35,-45,7,'#d5ab87');
+ bevel(-46,-108,92,65,'#f0dcb0');rect(-42,-104,84,57,'#1f3048');ctx.textAlign='center';ctx.fillStyle='#f7e7b9';ctx.font='bold 11px monospace';ctx.fillText('ROUND',0,-89);ctx.font='bold 33px Georgia';ctx.fillText(String(num),0,-57);ctx.restore();
+}
 function drawBoxing(s){
  const o=bOpp[Math.min(s.round,bOpp.length-1)],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#161a30');g.addColorStop(1,'#526677');rect(0,0,W,H,g);
  for(let i=0;i<8;i++){dPoly([[i*90-30,0],[i*90-12,0],[i*90+60,155],[i*90-80,155]],'#ddcaa407');dEllipse(i*90+20,12,15,6,'#f6e3b1');}
  for(let row=0;row<4;row++)for(let i=0;i<23;i++){const x=i*30+(row%2)*12,y=45+row*23+Math.sin(s.time*3+i)*2;dEllipse(x,y,7,9,['#a77e6c','#b3977e','#775f62','#b3a28c'][i%4]);rect(x-10,y+8,20,15,['#35445a','#685366','#475e6a'][i%3]);}
  dPoly([[72,150],[568,150],[640,360],[0,360]],'#728a99');dPoly([[104,162],[536,162],[606,346],[34,346]],'#839aa8');dEllipse(320,252,122,35,'#a0b2b644');
  for(const y of [142,168,197]){rect(0,y,W,5,'#a94f59');rect(0,y,W,1,'#e1a39b');}bevel(12,102,12,140,'#ad9d8c');bevel(616,102,12,140,'#ad9d8c');
- const wind=s.phase==='tell'?(s.attack===0?-25:s.attack===1?25:0):0,recoil=s.counter>0?Math.sin(s.counter*25)*8:0,x=320+wind+recoil,y=108+Math.sin(s.time*5)*2+(s.phase==='enemyDown'?115:0),body=o.width;
+ const intro=s.phase==='intro',danceT=intro?B_INTRO_SECONDS-s.sceneClock:0,dance=intro?Math.sin(danceT*(s.round===2?8:5)):0;
+ const wind=s.phase==='tell'?(s.attack===0?-25:s.attack===1?25:0)*bEase(1-s.timer/o.tempo):0,recoil=s.counter>0?Math.sin(s.counter*12)*8:0,x=320+wind+recoil+dance*(s.round===1?34:22),y=108+Math.sin(s.time*5)*2+(s.phase==='enemyDown'?115:0)-(intro?Math.abs(dance)*18:0),body=o.width;
+ const skin=ctx.createLinearGradient(x-55*body,y,x+55*body,y+100);skin.addColorStop(0,'#91695c');skin.addColorStop(.35,o.skin);skin.addColorStop(.65,'#e0b99b');skin.addColorStop(1,'#aa7765');
  dEllipse(x,274,64,14,'#25374266');
- dPoly([[x-43*body,y+48],[x-58*body,y+84],[x-39*body,y+128],[x+39*body,y+128],[x+58*body,y+84],[x+43*body,y+48]],o.skin);
+ dPoly([[x-43*body,y+48],[x-58*body,y+84],[x-39*body,y+128],[x+39*body,y+128],[x+58*body,y+84],[x+43*body,y+48]],skin);
  dEllipse(x-21*body,y+80,23*body,20,'#ffffff15');dEllipse(x+21*body,y+80,23*body,20,'#ffffff15');rect(x-1,y+65,2,50,'#86594c88');
  dPoly([[x-40*body,y+114],[x+40*body,y+114],[x+35*body,y+157],[x-35*body,y+157]],o.gear);bevel(x-40*body,y+114,80*body,8,'#e4c99b');rect(x-4,y+124,8,30,'#ffffff3d');for(const side of [-1,1]){const xx=x+side*23;bevel(xx-12,y+152,24,22,'#303d50');rect(xx-9,y+156,18,2,'#a4afbc');}
  dEllipse(x,y+24,32,37,'#4a3440');dEllipse(x,y+23,29,34,s.counter>0?'#edc4a1':o.skin);dEllipse(x-28,y+24,6,9,o.skin);dEllipse(x+28,y+24,6,9,o.skin);dPoly([[x-30,y+9],[x-26,y-7],[x-12,y-15],[x+16,y-14],[x+29,y-5],[x+30,y+10],[x+12,y+2],[x-8,y+3]],o.hair);
  if(s.round===2){for(let i=0;i<9;i++)dEllipse(x-28+i*7,y-8,8,9,o.hair);}if(s.round===1)rect(x-25,y-5,50,6,'#d7bd8b');if(s.round===0){dEllipse(x,y+38,18,10,'#8a5e4b');}
  for(const side of [-1,1]){rect(x+side*13-6,y+16,12,7,'#f1d9be');rect(x+side*13-2,y+17,4,5,'#262634');rect(x+side*13-7,y+11,13,3,'#654840');}dEllipse(x,y+29,5,7,'#b98268');rect(x-9,y+40,18,4,s.counter>0?'#53303a':'#874f4c');
  const punchSide=s.attack===0?-1:s.attack===1?1:0;
- for(const side of [-1,1]){let gx=x+side*49*body,gy=y+67,sz=23;if(s.phase==='tell'&&(side===punchSide||punchSide===0)){gx+=side*24;gy-=19;sz=27;}if(s.phase==='open'){gy+=30;gx+=side*12;}if(s.phase==='strike'&&(side===punchSide||(punchSide===0&&side===1))){const q=Math.sin(clamp(s.impact/.32,0,1)*Math.PI);gx=x+side*32*(1-q);gy=y+85+q*93;sz=26+q*30;}bLimb(x+side*42*body,y+65,gx,gy,22,o.skin);bGlove(gx,gy,sz,'#bd625c');}
- const px=320+s.side*75,py=s.phase==='playerDown'?385:s.block?267:335;for(const side of [-1,1]){const punching=s.punch>0&&side===1,q=punching?Math.sin(clamp(s.punch/.28,0,1)*Math.PI):0,gx=px+side*(s.block?24:57)-side*q*25,gy=py-q*109;bLimb(px+side*70,374,gx,gy,34,'#c19673');bGlove(gx,gy,30+q*5,'#d4aa68');}
+ for(const side of [-1,1]){let gx=x+side*49*body,gy=y+67,sz=23;if(s.phase==='tell'&&(side===punchSide||punchSide===0)){gx+=side*24;gy-=19;sz=27;}if(s.phase==='open'){gy+=30;gx+=side*12;}if(intro){if(s.round===2){gy-=45+side*dance*32;gx+=side*(25+Math.abs(dance)*15);}else if(s.round===1){gx+=side*18;gy-=Math.abs(dance+side*.35)*38;}else{gy-=Math.abs(dance)*22;gx+=side*15*dance;}}if(s.phase==='strike'&&(side===punchSide||(punchSide===0&&side===1))){const q=Math.sin(clamp(s.impact/.32,0,1)*Math.PI);gx=x+side*32*(1-q);gy=y+85+q*93;sz=26+q*30;}bLimb(x+side*42*body,y+65,gx,gy,22,o.skin);bGlove(gx,gy,sz,'#bd625c');}
+ const px=320+s.visualSide*75,py=s.phase==='playerDown'?385:335-68*s.visualGuard;for(const side of [-1,1]){const punching=s.punch>0&&side===s.hand,q=punching?Math.sin(clamp(s.punch/.28,0,1)*Math.PI):0,gx=px+side*(57-33*s.visualGuard)-side*q*25,gy=py-q*109;bLimb(px+side*70,374,gx,gy,34,'#c19673');bGlove(gx,gy,30+q*5,'#d4aa68');}
  if(s.flash>0){rect(0,0,W,H,'#c0434948');ctx.strokeStyle='#ed726a';ctx.lineWidth=6;ctx.strokeRect(3,3,W-6,H-6);}
  if(s.counter>0){for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.strokeStyle='#fff0b8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*29,y+24+Math.sin(a)*29);ctx.lineTo(x+Math.cos(a)*44,y+24+Math.sin(a)*44);ctx.stroke();}}
  bevel(10,9,204,15,'#232c3c');rect(13,12,198*Math.max(0,s.hp)/10,9,s.hp<=3?'#ec8b72':'#8fd5a0');bevel(426,9,204,15,'#232c3c');rect(429,12,198*Math.max(0,s.enemy)/o.hp,9,'#e69b82');questText('YOU  '+s.hp+'/10',10,39,'#f5e4c2',12);questText(o.name,426,39,'#f5e4c2',11);
@@ -423,10 +440,12 @@ function drawBoxing(s){
  if(s.block){questText('GUARD',16,344,'#d9f2d5',13);}if(s.phase==='open')questText('VULNERABLE',490,344,'#9fe3b3',12);
  // Keep round time and judges' totals visible between the health meters.
  ctx.textAlign='center';ctx.font='bold 13px monospace';ctx.fillStyle='#f8e6bd';ctx.fillText('ROUND '+s.boutRound+'/3',320,17);const seconds=Math.ceil(s.roundClock);ctx.fillText(Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'),320,33);
+ if(s.phase==='intro'){rect(0,48,W,36,'#111a2bd9');ctx.textAlign='center';ctx.font='bold 23px Georgia';ctx.fillStyle='#ffdf9a';ctx.fillText(o.name,W/2,73);questText(['KEG SHUFFLE','KHAKI TWO-STEP','DISCO FEVER'][s.round]||'CHALLENGER',12,345,'#f7db9d',12);}
+ if(s.phase==='card'){rect(0,0,W,H,'#15213645');rect(165,48,310,31,'#111a2bd9');ctx.textAlign='center';ctx.font='bold 20px Georgia';ctx.fillStyle='#ffdf9a';ctx.fillText('ROUND '+s.boutRound+' COMING UP',320,70);bRoundWalker(s,s.boutRound);}
  if(s.phase==='playerDown'||s.phase==='enemyDown'||s.phase==='break'){
   rect(0,0,W,H,'#0b1022a8');bevel(85,84,470,195,'#1c293b');
   ctx.textAlign='center';ctx.font='bold 27px Georgia';ctx.fillStyle='#ffdf9a';ctx.fillText(s.phase==='playerDown'?'GET BACK UP!':s.phase==='enemyDown'?'OPPONENT DOWN!':s.breakKind==='round'?'ROUND COMPLETE':s.breakKind==='advance'?'VICTORY!':'FINAL DECISION',W/2,122);
-  ctx.font='bold 23px monospace';ctx.fillStyle='#f6e5c3';ctx.fillText(s.phase==='break'?s.breakText:'REFEREE COUNT '+Math.min(10,Math.floor(B_COUNT_SECONDS-s.downClock)+1),W/2,159);
+  ctx.font=s.phase==='break'?'bold 16px monospace':'bold 23px monospace';ctx.fillStyle='#f6e5c3';ctx.fillText(s.phase==='break'?s.breakText:'REFEREE COUNT '+Math.min(10,Math.floor(B_COUNT_SECONDS-s.downClock)+1),W/2,159);
   if(s.phase==='playerDown'){ctx.font='bold 16px monospace';ctx.fillStyle='#9ee4b2';ctx.fillText('TAP A / CROSS / OK  •  '+s.taps+'/'+s.tapGoal,W/2,195);bevel(140,211,360,18,'#101726');rect(144,215,352*clamp(s.taps/s.tapGoal,0,1),10,'#9bda9d');ctx.fillStyle='#f4bf91';ctx.fillText('Knockdown '+s.playerDowns+' — '+Math.ceil(s.downClock)+'s left',W/2,253);}
   else{ctx.font='bold 15px monospace';ctx.fillStyle='#f3d7a0';ctx.fillText(s.phase==='enemyDown'?'Will the opponent beat the count?':s.breakKind==='round'?'Next round in '+Math.ceil(Math.max(0,s.breakClock))+' seconds':s.breakKind==='advance'?'Advancing in '+Math.ceil(Math.max(0,s.breakClock))+' seconds':'Bout complete',W/2,220);}
  }
@@ -502,6 +521,7 @@ function gameKey(e){
    if(ok){e.preventDefault();if(!e.repeat){const active=document.activeElement;if(gameControls.includes(active))active.click();else togglePause(false);}return;}
   }
   if((key==='p'||key==='mediaplaypause'||key==='menu')&&!e.repeat){e.preventDefault();togglePause();return;}
+  if(game==='boxing'&&(key==='x'||key==='gamepadx'||e.keyCode===99)){e.preventDefault();keys.add('x');return;}
   if(game==='boxing'&&(key==='b'||key==='gamepadb'||e.keyCode===97)){e.preventDefault();keys.add('b');return;}
   if(ok){e.preventDefault();if(state.done){if(!e.repeat)init(game);}else if(game==='space'||isDiver(game)||game==='quest'||game==='defender'||game==='race'||game==='boxing'){keys.add(' ');}else if(!e.repeat)togglePause(true);return;}
   if((game==='brick'||game==='space'||isDiver(game))&&key==='arrowup'){e.preventDefault();if(!e.repeat)togglePause(true);return;}
@@ -513,7 +533,7 @@ function gameKey(e){
  }
 }
 document.addEventListener('keydown',gameKey,true);
-document.addEventListener('keyup',e=>{const key=(e.key||'').toLowerCase();keys.delete(key);if(key==='gamepadb'||e.keyCode===97)keys.delete('b');if(key==='enter'||key==='select'||key==='accept'||e.keyCode===23||e.keyCode===66)keys.delete(' ');});window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>keys.clear());$('#arcadeRefresh').addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('refresh',String(Date.now()));location.replace(url.href);});
+document.addEventListener('keyup',e=>{const key=(e.key||'').toLowerCase();keys.delete(key);if(key==='gamepadx'||e.keyCode===99)keys.delete('x');if(key==='gamepadb'||e.keyCode===97)keys.delete('b');if(key==='enter'||key==='select'||key==='accept'||e.keyCode===23||e.keyCode===66)keys.delete(' ');});window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>keys.clear());$('#arcadeRefresh').addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('refresh',String(Date.now()));location.replace(url.href);});
 $('#home').addEventListener('click',e=>{e.preventDefault();const url=new URL(e.currentTarget.href,location.href);url.searchParams.set('refresh',String(Date.now()));location.assign(url.href);});
 refreshCabinets();$('#arcadeRefresh').focus();requestAnimationFrame(loop);
 </script></body></html>
