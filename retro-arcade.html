@@ -56,14 +56,28 @@
 #gamebar button{white-space:nowrap}
 @media (orientation:landscape){#gamebar{gap:5px}#gamebar button{padding:5px 9px}}
 @media (orientation:landscape){#menu{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));min-height:0;gap:8px}#menu button{padding:5px 9px;gap:3px;justify-content:center}#menu svg{max-height:48%;width:100%}#menu strong{font-size:clamp(13px,2.6vh,24px)}#menu small,#menu span{font-size:clamp(9px,1.8vh,14px)}}
-</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · TEST V1.4</div><h1>Chris's Retro Arcade</h1></div><a id="home" href="./games.html?v=4.3">GAME ROOM</a></header><p>Original arcade games. No downloads, game files or paid subscriptions.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
+#scores[hidden]{display:none}
+#scores{position:fixed;inset:0;z-index:20;background:#080d19eb;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.score-panel{width:min(520px,100%);max-height:100%;overflow:auto;text-align:center;border:2px solid #dfb768;border-radius:14px;padding:clamp(12px,3vh,24px);background:radial-gradient(ellipse at top,#493052,#171928 65%);box-shadow:0 0 35px #c08b5944}
+.score-panel h2{margin:0;color:#ffe2a1;font:700 clamp(22px,5vh,36px) Georgia,serif}
+#scoreLetters{display:flex;justify-content:center;gap:10px;margin:10px 0}
+#scoreLetters button{font:bold clamp(24px,6vh,44px) monospace;min-width:54px;padding:4px 12px}
+#scoreLetters .active{background:#dfb768;color:#17130f;outline:2px solid #fff1d8}
+#scoreTable{width:100%;border-collapse:collapse;margin:8px auto;font:bold clamp(12px,2.6vh,18px) monospace}
+#scoreTable td{padding:3px 8px;border-bottom:1px solid #b29b6444}#scoreTable td:last-child{text-align:right}
+#scoreActions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#scoreTip{font-size:clamp(11px,2.4vh,15px);margin:5px 0}
+#menu .best-label{font:600 clamp(9px,1.8vh,14px) monospace;color:#ffe1a1}
+#menu button{position:relative}
+</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · TEST V1.5</div><h1>Chris's Retro Arcade</h1></div><a id="home" href="./games.html?v=4.5">GAME ROOM</a></header><p>Original arcade games · X / Square or keyboard X: cabinet high scores · Top 10 saved on this TV.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
 <section id="menu" aria-label="Choose a game">
 <button data-game="pong"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#10252a"/><path d="M120 0V110" stroke="#d5cba4" stroke-dasharray="5 7"/><rect x="22" y="24" width="7" height="42" fill="#f5d69f"/><rect x="211" y="45" width="7" height="42" fill="#83d8e0"/><circle cx="106" cy="65" r="5" fill="#fff"/><path d="M76 45L100 61" stroke="#b1d6c9" stroke-width="2"/></svg><strong>Neon Paddle</strong><small>1 player vs CPU or 2 local players</small><span>PLAY NOW</span></button>
 <button data-game="brick"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#201729"/><g fill="#dc895c"><rect x="24" y="12" width="44" height="13"/><rect x="72" y="12" width="44" height="13"/><rect x="120" y="12" width="44" height="13"/><rect x="168" y="12" width="44" height="13"/></g><g fill="#76c8be"><rect x="24" y="29" width="44" height="13"/><rect x="72" y="29" width="44" height="13"/><rect x="168" y="29" width="44" height="13"/></g><circle cx="134" cy="63" r="5" fill="#fff"/><rect x="94" y="94" width="48" height="6" fill="#f5d69f"/></svg><strong>Brick Bash</strong><small>1 player · Clear every brick</small><span>PLAY NOW</span></button>
 <button data-game="space"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#131d35"/><g fill="#8cdda9"><path d="M35 20h22v8h7v10H28V28h7z"/><path d="M109 20h22v8h7v10h-36V28h7z"/><path d="M183 20h22v8h7v10h-36V28h7z"/></g><path d="M120 82l-15 16h30z" fill="#f5d69f"/><path d="M120 55v14" stroke="#fff" stroke-width="3"/><g fill="#fff"><circle cx="15" cy="75" r="1"/><circle cx="80" cy="58" r="1"/><circle cx="222" cy="64" r="1"/></g></svg><strong>Galaxy Patrol</strong><small>1 player · Defend the galaxy</small><span>PLAY NOW</span></button><button data-game="cat"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#181630"/><g fill="#a1dce5"><circle cx="20" cy="16" r="1"/><circle cx="190" cy="18" r="2"/><circle cx="220" cy="87" r="1"/></g><g fill="#dfb0c4"><ellipse cx="48" cy="30" rx="15" ry="8"/><circle cx="59" cy="28" r="6"/><circle cx="59" cy="21" r="4"/><path d="M33 31q-13 0 -13 10" fill="none" stroke="#dfb0c4" stroke-width="2"/><ellipse cx="185" cy="49" rx="15" ry="8"/><circle cx="196" cy="47" r="6"/><circle cx="196" cy="40" r="4"/></g><path d="M85 81L120 62L155 81L144 92H96Z" fill="#74d2df" stroke="#c4f8ef" stroke-width="2"/><path d="M106 48L116 59H128L138 48V75H106Z" fill="#292830" stroke="#f5d69f" stroke-width="2"/><path d="M112 66h5m10 0h5" stroke="#9ce785" stroke-width="3"/><path d="M111 93l9 12 9-12" fill="#f29a52"/><path d="M120 40V20" stroke="#ffe096" stroke-width="3"/></svg><strong>BUCKEYE'S GALACTIC REVENGE</strong><small>Space mice · Bonus fish · 1 player</small><span>PLAY NOW</span></button>
 <button data-game="alien"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#0d172a"/><g fill="#a7f0cf" stroke="#3b7d82" stroke-width="2"><path d="M40 22l14 8 14-8-4 20H44Z"/><path d="M106 15l14 8 14-8-4 20h-20Z"/><path d="M172 22l14 8 14-8-4 20h-20Z"/></g><path d="M176 58l9 5 9-5-3 12h-12Z" fill="#eb9378"/><path d="M193 70l16 17" stroke="#eb9378" stroke-dasharray="3 5"/><path d="M120 76l-15 21h30Z" fill="#f5d69f"/><path d="M120 75V55" stroke="#fff" stroke-width="2"/></svg><strong>ALIEN INVASION '79</strong><small>Swooping alien squadrons · 1 player</small><span>PLAY NOW</span></button>
 </section>
-<section id="play" hidden><div id="gamebar"><button id="exit">BACK TO ARCADE</button><button id="pause">PAUSE</button><span id="hud" aria-live="off"></span><button id="restart">RESTART</button></div><div id="stage"><canvas tabindex="0" id="screen" width="640" height="360" aria-label="Arcade game"></canvas></div><p id="help"></p></section><footer>Controller pilot · Xbox / PlayStation standard mapping · Keyboard fallback · Local high scores only</footer></main>
+<section id="scores" hidden role="dialog" aria-modal="true" aria-labelledby="scoreTitle"><div class="score-panel"><h2 id="scoreTitle">HIGH SCORES</h2><p id="scoreSummary"></p><div id="scoreLetters" aria-label="Three initials"><button type="button" data-letter="0">A</button><button type="button" data-letter="1">A</button><button type="button" data-letter="2">A</button></div><p id="scoreTip"></p><table id="scoreTable" aria-label="Local leaderboard"></table><div id="scoreActions"><button id="scoreSave" type="button">SAVE SCORE</button><button id="scoreSkip" type="button">SKIP</button></div></div></section>
+<section id="play" hidden><div id="gamebar"><button id="exit">BACK TO ARCADE</button><button id="pause">PAUSE</button><span id="hud" aria-live="off"></span><button id="restart">RESTART</button></div><div id="stage"><canvas tabindex="0" id="screen" width="640" height="360" aria-label="Arcade game"></canvas></div><p id="help"></p></section><footer>Controller pilot · Xbox / PlayStation standard mapping · Keyboard fallback · Local arcade leaderboards · Three-letter initials</footer></main>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), menu=$('#menu'), play=$('#play'), canvas=$('#screen'), ctx=canvas.getContext('2d'), W=640,H=360, keys=new Set(), choices=[...menu.querySelectorAll('button')];
@@ -71,6 +85,50 @@ let paused=false,game=null,state=null,last=0,prev={},padList=[],navAt=0,lastStat
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const readBest=g=>{try{return Number(localStorage.getItem('retro-pilot-best-'+g))||0}catch(e){return 0}};
 function saveBest(g,n){try{localStorage.setItem('retro-pilot-best-'+g,Math.max(n,readBest(g)))}catch(e){}}
+const scoreMemory={}, scoreBox=$('#scores'), letterButtons=Array.from(document.querySelectorAll('#scoreLetters button')), alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+let scoreMode='',initials=[0,0,0],letterIndex=0,scoreNavAt=0,scoreRelease=false,scoreGame=null,scoreFocus=null,scoreValue=0;
+function leaderboard(g){
+ if(scoreMemory[g])return scoreMemory[g].slice();
+ let rows=[];try{const data=JSON.parse(localStorage.getItem('retro-scoreboard-v1-'+g)||'[]');if(Array.isArray(data))rows=data.filter(e=>e&&/^[A-Z]{3}$/.test(e.name)&&Number.isFinite(e.score)&&e.score>0).sort((a,b)=>b.score-a.score).slice(0,10);}catch(e){}
+ // Preserve anonymous legacy record when it is not represented in the table.
+ const old=readBest(g);if(old>0&&!rows.some(e=>e.score>=old))rows.push({name:'OLD',score:old});
+ return rows.sort((a,b)=>b.score-a.score).slice(0,10);
+}
+function bestLabel(g){const top=leaderboard(g)[0];return top?'BEST '+top.name+' · '+top.score.toLocaleString():'BEST —';}
+function refreshCabinets(){for(const b of choices){if(b.dataset.game==='pong')continue;let label=b.querySelector('.best-label');if(!label){label=document.createElement('small');label.className='best-label';b.appendChild(label);}label.textContent=bestLabel(b.dataset.game);}}
+function renderScores(){
+ const entry=scoreMode==='entry';$('#scoreTitle').textContent=entry?'NEW HIGH SCORE!':'HIGH SCORES';
+ $('#scoreSummary').textContent=(choices.find(b=>b.dataset.game===scoreGame)?.querySelector('strong')?.textContent||scoreGame)+(entry?' · '+scoreValue.toLocaleString()+' points':' · This TV');
+ $('#scoreLetters').hidden=!entry;$('#scoreLetters').style.display=entry?'flex':'none';
+ $('#scoreSave').hidden=!entry;$('#scoreSkip').textContent=entry?'SKIP':'CLOSE';
+ $('#scoreTip').textContent=entry?'Up / Down: change letter · Left / Right: move · A / OK: next or save':'A / OK or B / Back: close';
+ for(let i=0;i<3;i++){letterButtons[i].textContent=alphabet[initials[i]];letterButtons[i].classList.toggle('active',i===letterIndex);}
+ $('#scoreTable').textContent='';
+ const rows=leaderboard(scoreGame);if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.textContent='No scores yet';tr.appendChild(td);$('#scoreTable').appendChild(tr);}
+ rows.slice(0,5).forEach((row,i)=>{const tr=document.createElement('tr');for(const val of [i+1,row.name,row.score.toLocaleString()]){const td=document.createElement('td');td.textContent=val;tr.appendChild(td);}$('#scoreTable').appendChild(tr);});
+}
+function openScores(g,entry=false,n=0){scoreFocus=document.activeElement;scoreGame=g;scoreValue=n;scoreMode=entry?'entry':'view';initials=[0,0,0];letterIndex=0;scoreRelease=true;scoreBox.hidden=false;keys.clear();renderScores();(entry?letterButtons[0]:$('#scoreSkip')).focus();}
+function closeScores(save=false){
+ if(!scoreMode)return;
+ if(save&&scoreMode==='entry'){
+  const rows=leaderboard(scoreGame).concat({name:initials.map(i=>alphabet[i]).join(''),score:scoreValue}).sort((a,b)=>b.score-a.score).slice(0,10);
+  scoreMemory[scoreGame]=rows;try{localStorage.setItem('retro-scoreboard-v1-'+scoreGame,JSON.stringify(rows));}catch(e){}
+  saveBest(scoreGame,scoreValue);
+ }else if(scoreMode==='entry'){saveBest(scoreGame,scoreValue);}
+ scoreMode='';scoreBox.hidden=true;keys.clear();refreshCabinets();if(game)canvas.focus();else if(scoreFocus)scoreFocus.focus();
+}
+function scoreInput(action){
+ if(!scoreMode)return;
+ if(action==='back'){closeScores(false);return;}
+ if(scoreMode==='view'){if(action==='ok')closeScores();return;}
+ if(action==='up'||action==='down'){initials[letterIndex]=(initials[letterIndex]+(action==='up'?1:25))%26;}
+ if(action==='left'||action==='right'){letterIndex=clamp(letterIndex+(action==='right'?1:-1),0,2);}
+ if(action==='ok'){if(letterIndex===2){closeScores(true);return;}letterIndex++;}
+ renderScores();letterButtons[letterIndex].focus();
+}
+letterButtons.forEach((b,i)=>b.addEventListener('click',()=>{letterIndex=i;scoreInput('up');}));
+$('#scoreSave').addEventListener('click',()=>closeScores(true));$('#scoreSkip').addEventListener('click',()=>closeScores(false));
+
 function newBall(){return{x:W/2-4,y:H/2-4,w:8,h:8,vx:Math.random()<.5?-235:235,vy:145}}
 function isDiver(g){return g==='cat'||g==='alien';}
 function wave(s){
@@ -80,7 +138,7 @@ function wave(s){
 }
 function init(g){paused=false;$("#pause").textContent="PAUSE";document.body.classList.add('playing');game=g;menu.hidden=true;play.hidden=false;lastHUD='';last=performance.now();keys.clear();state={score:0,done:false,reason:'',time:0};if(g==='pong'){Object.assign(state,{p1:130,p2:130,a:0,b:0,ball:newBall()});$('#help').textContent='Move: left stick up/down or D-pad. P1 keyboard W/S or arrows; P2 uses second controller or I/K. First to 7. Remote OK: pause · B/Circle: exit · Y/Triangle: restart.';}else if(g==='brick'){Object.assign(state,{x:270,lives:3,ball:{x:315,y:275,w:10,h:10,vx:160,vy:-225},bricks:[]});for(let r=0;r<5;r++)for(let c=0;c<10;c++)state.bricks.push({x:30+c*58,y:28+r*20,w:53,h:15,r});$('#help').textContent='Move: left stick, D-pad or arrow keys. Clear all bricks. Remote OK or Up: pause · B/Circle: exit · Y/Triangle: restart.';}else if(isDiver(g)){Object.assign(state,{x:305,lives:3,bullets:[],shots:[],enemies:[],fire:0,wave:0,invulnerable:1.5,boost:0,bonus:null});wave(state);$('#help').textContent='Stick / arrows: move · A/Cross or remote OK: fire · Up/Menu: pause · B/Circle: exit';}else{Object.assign(state,{x:300,bullets:[],enemies:[],dir:1,fire:0});for(let r=0;r<4;r++)for(let c=0;c<9;c++)state.enemies.push({x:80+c*48,y:35+r*32,w:24,h:18});$('#help').textContent='Move: left stick, D-pad or arrows. Fire: A / Cross or Space. Remote OK: fire · Up: pause · B/Circle: exit.';}canvas.setAttribute('aria-label',g+' game');canvas.focus();}
 function leave(){paused=false;document.body.classList.remove('playing');game=null;state=null;keys.clear();play.hidden=true;menu.hidden=false;choices[0].focus();}
-function finish(reason){state.done=true;state.reason=reason;if(game!=='pong')saveBest(game,state.score);}
+function finish(reason){state.done=true;state.reason=reason;if(game!=='pong'&&state.score>0){const rows=leaderboard(game);if(rows.length<10||state.score>rows[rows.length-1].score)openScores(game,true,state.score);else saveBest(game,state.score);}}
 function getPads(){try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(p=>p&&p.connected)}catch(e){return[]}}
 function button(p,i){return !!(p&&p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.5))}
 function axis(p,i){const a=p&&p.axes[i]||0;return Math.abs(a)>.23?a:0}
@@ -91,7 +149,12 @@ function edge(p,i){return button(p,i)&&!(prev[p.index]||[])[i]}
 function menuMove(dir){const controls=[...choices,$('#home')];const current=controls.indexOf(document.activeElement);const next=controls[current<0?0:(current+dir+controls.length)%controls.length];next.focus();next.scrollIntoView({block:"nearest",inline:"nearest"});}
 function updatePads(t){padList=getPads();const p=padList[0];const msg=p?padList.length+' controller'+(padList.length===1?'':'s')+' connected · '+(/xbox/i.test(p.id)?'Xbox':/dual|playstation|sony/i.test(p.id)?'PlayStation':'Gamepad')+' · '+(p.mapping==='standard'?'Standard mapping':'Unverified mapping'):'No controller detected · Pair in Fire TV settings, then press A / Cross';if(msg!==lastStatus){$('#connection').textContent=msg;lastStatus=msg;}
 const x=horiz(p),y=vert(p),inputs=[];if(x<-.23)inputs.push('LEFT');if(x>.23)inputs.push('RIGHT');if(y<-.23)inputs.push('UP');if(y>.23)inputs.push('DOWN');if(button(p,0))inputs.push('A / CROSS');if(button(p,1))inputs.push('B / CIRCLE');if(button(p,9))inputs.push('MENU');const label='Input: '+(inputs.join(' + ')||(p?'ready — move stick':'waiting'));if($('#input').textContent!==label)$('#input').textContent=label;
-if(p){if(!game){const d=horiz(p)||vert(p);if(Math.abs(d)>.5&&t-navAt>230){menuMove(d>0?1:-1);navAt=t;}if(edge(p,0)){const active=document.activeElement;if(choices.includes(active)||active===$('#home'))active.click();else choices[0].focus();}}else if(edge(p,1)){leave();}else if(edge(p,9)){togglePause();}else if(edge(p,3)||(state.done&&edge(p,0)&&!paused)){init(game);}else if(paused&&edge(p,0)){togglePause();}}
+if(scoreMode){
+ if(p){const d=horiz(p),v=vert(p);const held=button(p,0)||button(p,1)||Math.abs(d)>.5||Math.abs(v)>.5;if(scoreRelease){if(!held)scoreRelease=false;}else{
+ if(edge(p,1))scoreInput('back');else if(edge(p,0))scoreInput('ok');else if(t-scoreNavAt>220&&Math.max(Math.abs(d),Math.abs(v))>.5){scoreInput(Math.abs(d)>Math.abs(v)?(d>0?'right':'left'):(v>0?'down':'up'));scoreNavAt=t;}
+ }}prev={};for(const p of padList)prev[p.index]=p.buttons.map(b=>b.pressed||b.value>.5);return;
+}
+if(p){if(!game){const d=horiz(p)||vert(p);if(Math.abs(d)>.5&&t-navAt>230){menuMove(d>0?1:-1);navAt=t;}if(edge(p,2)){const b=document.activeElement;if(choices.includes(b)&&b.dataset.game!=='pong')openScores(b.dataset.game);}else if(edge(p,0)){const active=document.activeElement;if(choices.includes(active)||active===$('#home'))active.click();else choices[0].focus();}}else if(edge(p,1)){leave();}else if(edge(p,9)){togglePause();}else if(edge(p,3)||(state.done&&edge(p,0)&&!paused)){init(game);}else if(paused&&edge(p,0)){togglePause();}}
 prev={};for(const p of padList)prev[p.index]=p.buttons.map(b=>b.pressed||b.value>.5);}
 function step(dt){if(paused)return;const s=state,p=padList[0],p2=padList[1];s.time+=dt;if(s.done)return;
 if(game==='pong'){let a=vert(p)||k('w','s')||k('arrowup','arrowdown'), b=vert(p2)||k('i','k');s.p1=clamp(s.p1+a*285*dt,0,H-74);if(p2||keys.has('i')||keys.has('k'))s.p2=clamp(s.p2+b*285*dt,0,H-74);else s.p2=clamp(s.p2+clamp((s.ball.y-s.p2-37)*4,-205,205)*dt,0,H-74);const o=s.ball;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y<0||o.y>H-o.h){o.y=clamp(o.y,0,H-o.h);o.vy*=-1;}for(const [x,y,dir] of [[20,s.p1,1],[W-30,s.p2,-1]]){if(o.vx*dir<0&&hit(o,{x,y,w:10,h:74})){o.x=dir>0?x+10:x-o.w;o.vx=dir*Math.min(Math.abs(o.vx)*1.06,410);o.vy=clamp((o.y+4-y-37)*7,-255,255);}}if(o.x<-15||o.x>W+15){if(o.x<0)s.b++;else s.a++;if(s.a===7||s.b===7)finish(s.a===7?'PLAYER 1 WINS':'PLAYER 2 / CPU WINS');else s.ball=newBall();}}
@@ -114,20 +177,36 @@ function stepDiver(s,p,dt){
  if(damage&&s.invulnerable<=0){s.lives--;s.invulnerable=2;if(!s.lives){finish('GAME OVER');return;}}
  if(!s.enemies.length){s.score+=300;wave(s);s.invulnerable=1.5;}
 }
+const sprites={
+ cat:['.K.......K.','.KK.....KK.','.KGGKKKGGK.','.KGGGGGGGK.','KGGGGGGGGGK','KGYKGKGYKGK','KGGGGGGGGGK','.KGGWGWGGK.','..KKWWKKK..'],
+ mouse:['......PP....','.....PWP....','....PPPP....','..MMMMMMPPP.','.MMLMMMMMPKP','MMMMMMMMMPPP','.MMMMMMMMMP.','..MM..MM....','PP..........'],
+ ship:['.....L.....','....LLL....','....LWL....','...BBBBB...','...BCWCB...','..BBBBBBB..','.OBBBBBBBO.','OBBBBBBBBBO','OO.BBBBB.OO','...FFFFF...','....FHF....'],
+ alien:['.A.......A.','.AA.....AA.','..AAAAAAA..','.ALAAAAALA.','AAAAAAA AAA'.replace(' ',''),'AAKA AAKAA'.replace(' ',''),'AAAAAAAAAAA','.AAAFAFAAA.','..AA...AA..'],
+ fish:['........F..','..FFFFFFF..','.FHHHHHFFF.','FHKHHHHHHFF','.FHHHHHFFF.','..FFFFFFF..','........F..']
+};
+const palette={K:'#242235',G:'#63616e',Y:'#a9f28a',W:'#fff1e1',P:'#e9afc6',M:'#aa7f9c',L:'#f1c994',B:'#348fbc',C:'#8ce3f1',O:'#c87749',F:'#ffae55',H:'#ffe499'};
+function pixelArt(name,x,y,scale,colors={}){const rows=sprites[name];for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){const ch=rows[j][i],color=colors[ch]||palette[ch];if(color)rect(Math.round(x+i*scale),Math.round(y+j*scale),scale,scale,color);}}
+function bevel(x,y,w,h,color){rect(x,y,w,h,color);rect(x,y,w,2,'#ffffff66');rect(x,y,2,h,'#ffffff35');rect(x,y+h-3,w,3,'#00000055');rect(x+w-2,y,2,h,'#00000044');}
+function spaceBackdrop(s,cat){
+ const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,cat?'#1e1238':'#071424');g.addColorStop(.55,'#101b37');g.addColorStop(1,'#070b18');rect(0,0,W,H,g);
+ // Distant planet with a soft orbital ring.
+ ctx.save();ctx.globalAlpha=.22;ctx.fillStyle=cat?'#b78dc9':'#77a5c6';ctx.beginPath();ctx.arc(550,228,52,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d2c3ee';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(550,228,79,17,-.32,0,Math.PI*2);ctx.stroke();ctx.restore();
+ for(let i=0;i<75;i++){const x=(i*137)%W,y=(i*73+s.time*(i%3+1)*13)%H;rect(x,y,i%9===0?2:1,1,i%3===0?'#b5d9f1':'#516787');if(i%17===0){rect(x-1,y,4,1,'#9abbd3');rect(x,y-1,1,4,'#9abbd3');}}
+}
 function drawDiver(s){
- const cat=game==='cat';rect(0,0,W,H,cat?'#101025':'#080f24');
- for(let i=0;i<65;i++)rect((i*137)%W,(i*73+s.time*(i%3+1)*13)%H,i%7===0?2:1,1,i%3===0?'#a3d6ed':'#415171');
- for(const e of s.enemies){const x=e.x,y=e.y;if(cat){rect(x+3,y+6,19,11,'#c695ac');rect(x+16,y+3,10,12,'#e8c1c5');rect(x+17,y,7,6,'#e7a9bc');rect(x+22,y+7,2,2,'#2e203a');rect(x,y+11,5,2,'#e8c1c5');rect(x-3,y+13,3,2,'#e8c1c5');}else{const color=['#f0aa70','#d990e8','#7bdbca','#86a9f3'][e.row];rect(x+4,y+3,18,13,color);rect(x,y,5,12,color);rect(x+21,y,5,12,color);rect(x+7,y+6,3,3,'#11192a');rect(x+16,y+6,3,3,'#11192a');rect(x+10,y+16,6,3,'#f9cf85');}}
- if(s.bonus){const b=s.bonus;rect(b.x+5,b.y+3,15,9,'#f6ce78');rect(b.x,b.y+5,6,5,'#f6ce78');rect(b.x+18,b.y+1,6,13,'#e5a053');rect(b.x+8,b.y+5,2,2,'#301f3a');}
- for(const b of s.shots)rect(b.x,b.y,b.w,b.h,'#f58191');for(const b of s.bullets)rect(b.x,b.y,b.w,b.h,'#ffefa1');
- if(!s.invulnerable||Math.floor(s.time*12)%2===0){const x=s.x;if(cat){rect(x,325,30,9,'#66bdce');rect(x+5,318,20,13,'#97e3e2');rect(x+8,312,14,14,'#272a35');rect(x+8,307,4,8,'#272a35');rect(x+18,307,4,8,'#272a35');rect(x+10,316,3,2,'#a5e897');rect(x+17,316,3,2,'#a5e897');rect(x+12,326,6,2,'#f1efe1');rect(x+11,334,8,5,'#f5aa67');}else{rect(x+12,310,6,24,'#f6d59a');rect(x+6,319,18,14,'#b5d6e8');rect(x,326,30,8,'#d89870');rect(x+11,334,8,4,'#81dce8');}}
+ const cat=game==='cat';spaceBackdrop(s,cat);
+ for(const e of s.enemies){const x=e.x,y=e.y;const color=['#ec946e','#d58ddd','#78d5b2','#81a5eb'][e.row];if(e.dive){rect(x+10,y-5,6,4,'#f5bf6f55');rect(x+12,y-10,2,5,'#f5bf6f33');}if(cat)pixelArt('mouse',x,y,2);else pixelArt('alien',x+2,y,2,{A:color});}
+ if(s.bonus)pixelArt('fish',s.bonus.x,s.bonus.y,2);
+ for(const b of s.shots){rect(b.x-2,b.y-3,8,14,'#f5819144');rect(b.x,b.y,b.w,b.h,'#ff9ca6');rect(b.x+1,b.y,2,5,'#fff0d0');}
+ for(const b of s.bullets){rect(b.x-2,b.y,8,15,'#ffe99144');rect(b.x,b.y,b.w,b.h,'#ffefa1');rect(b.x+1,b.y,2,7,'#fff');}
+ if(!s.invulnerable||Math.floor(s.time*12)%2===0){const x=s.x;pixelArt('ship',x+4,313,2);if(cat)pixelArt('cat',x+4,302,2);rect(x+13,338,4,3+Math.floor(s.time*25)%4,'#ffde7b');}
  return 'Score '+s.score+' · Wave '+s.wave+' · Lives '+s.lives+' · Best '+Math.max(s.score,readBest(game))+(s.boost>0?' · DOUBLE SHOT':'');
 }
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function draw(){const s=state;rect(0,0,W,H,'#0b141b');let msg='';if(game==='pong'){for(let y=0;y<H;y+=24)rect(W/2-1,y,2,12,'#52606b');rect(20,s.p1,10,74,'#f5d69f');rect(W-30,s.p2,10,74,'#83d8e0');rect(s.ball.x,s.ball.y,8,8,'#fff');msg='P1 '+s.a+'  —  '+s.b+' '+(padList.length>1?'P2':'CPU / P2');}
-else if(game==='brick'){for(const b of s.bricks)rect(b.x,b.y,b.w,b.h,['#e88c67','#eac77c','#8bd1bc','#7bbbdc','#a998d6'][b.r]);rect(s.x,324,100,10,'#f5d69f');rect(s.ball.x,s.ball.y,10,10,'#fff');msg='Score '+s.score+' · Lives '+s.lives+' · Best '+Math.max(s.score,readBest(game));}
+function draw(){const s=state;rect(0,0,W,H,'#0b141b');let msg='';if(game==='pong'){for(let y=0;y<H;y+=24)rect(W/2-1,y,2,12,'#52606b');bevel(20,s.p1,10,74,'#f5d69f');bevel(W-30,s.p2,10,74,'#83d8e0');rect(s.ball.x,s.ball.y,8,8,'#fff');msg='P1 '+s.a+'  —  '+s.b+' '+(padList.length>1?'P2':'CPU / P2');}
+else if(game==='brick'){for(const b of s.bricks)bevel(b.x,b.y,b.w,b.h,['#e88c67','#eac77c','#8bd1bc','#7bbbdc','#a998d6'][b.r]);bevel(s.x,324,100,10,'#d0a669');rect(s.x+8,326,84,2,'#ffe9ac');rect(s.ball.x,s.ball.y,10,10,'#fff');msg='Score '+s.score+' · Lives '+s.lives+' · Best '+Math.max(s.score,readBest(game));}
 else if(isDiver(game)){msg=drawDiver(s);}
-else{for(let i=0;i<40;i++)rect((i*137)%W,(i*73)%H,1,1,'#54718d');for(const e of s.enemies){rect(e.x+4,e.y,e.w-8,5,'#8cdda9');rect(e.x,e.y+5,e.w,11,'#8cdda9');rect(e.x+5,e.y+7,3,3,'#0b141b');rect(e.x+16,e.y+7,3,3,'#0b141b');}ctx.fillStyle='#f5d69f';ctx.beginPath();ctx.moveTo(s.x+15,312);ctx.lineTo(s.x,335);ctx.lineTo(s.x+30,335);ctx.fill();for(const b of s.bullets)rect(b.x,b.y,b.w,b.h,'#fff');msg='Score '+s.score+' · Best '+Math.max(s.score,readBest(game));}
+else{spaceBackdrop(s,false);for(const e of s.enemies){rect(e.x+4,e.y,e.w-8,5,'#8cdda9');rect(e.x,e.y+5,e.w,11,'#8cdda9');rect(e.x+5,e.y+7,3,3,'#0b141b');rect(e.x+16,e.y+7,3,3,'#0b141b');}pixelArt('ship',s.x+4,313,2);for(const b of s.bullets)rect(b.x,b.y,b.w,b.h,'#fff');msg='Score '+s.score+' · Best '+Math.max(s.score,readBest(game));}
 if(msg!==lastHUD){$('#hud').textContent=msg;lastHUD=msg;}if(paused){rect(0,0,W,H,'#080b13c9');ctx.textAlign='center';ctx.fillStyle='#f5d69f';ctx.font='bold 32px Georgia';ctx.fillText('PAUSED',W/2,H/2-10);ctx.font='18px system-ui';ctx.fillText('Use the buttons above to resume, restart or exit',W/2,H/2+26);}else if(s.done){rect(0,0,W,H,'#080b13c9');ctx.textAlign='center';ctx.fillStyle='#f5d69f';ctx.font='bold 32px Georgia';ctx.fillText(s.reason,W/2,H/2-10);ctx.fillStyle='#fff';ctx.font='18px system-ui';ctx.fillText('A / Cross or Enter to play again',W/2,H/2+26);}}
 function loop(t){const dt=Math.min(.035,Math.max(0,(t-last)/1000));last=t;if(!document.hidden){updatePads(t);if(game&&state){step(dt);draw();}}requestAnimationFrame(loop)}
 choices.forEach(b=>b.addEventListener('click',()=>init(b.dataset.game)));$('#exit').addEventListener('click',leave);$('#restart').addEventListener('click',()=>{if(game)init(game)});
@@ -136,6 +215,7 @@ function togglePause(force){if(!game)return;paused=typeof force==='boolean'?forc
 $('#pause').addEventListener('click',()=>togglePause());
 function gameKey(e){
  const key=(e.key||'').toLowerCase(), ok=key==='enter'||key==='select'||key==='accept'||e.keyCode===23||e.keyCode===66, back=key==='escape'||key==='browserback'||key==='goback';
+ if(scoreMode){if(back||ok||key.startsWith('arrow')){e.preventDefault();if(back)scoreInput('back');else if(ok){if(!e.repeat){if(document.activeElement===$('#scoreSave'))closeScores(true);else if(document.activeElement===$('#scoreSkip'))closeScores(false);else scoreInput('ok');}}else scoreInput(key.slice(5));}else if(scoreMode==='entry'&&/^[a-z]$/.test(key)){e.preventDefault();initials[letterIndex]=alphabet.indexOf(key.toUpperCase());renderScores();}return;}
  if(game){
   if(back){e.preventDefault();leave();return;}
   if(paused||gameControls.includes(document.activeElement)){
@@ -146,10 +226,11 @@ function gameKey(e){
   if((game==='brick'||game==='space'||isDiver(game))&&key==='arrowup'){e.preventDefault();if(!e.repeat)togglePause(true);return;}
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','w','s','a','d','i','k'].includes(key)){e.preventDefault();keys.add(key);}
  }else{
+  if(key==='x'||key==='info'){const b=document.activeElement;if(choices.includes(b)&&b.dataset.game!=='pong'){e.preventDefault();openScores(b.dataset.game);}return;}
   if(key.startsWith('arrow')){e.preventDefault();menuMove(key==='arrowleft'||key==='arrowup'?-1:1);}
   else if(ok){e.preventDefault();if(!e.repeat){const el=document.activeElement;if(choices.includes(el)||el===$('#home'))el.click();else choices[0].focus();}}
  }
 }
 document.addEventListener('keydown',gameKey,true);
-document.addEventListener('keyup',e=>{const key=(e.key||'').toLowerCase();keys.delete(key);if(key==='enter'||key==='select'||key==='accept'||e.keyCode===23||e.keyCode===66)keys.delete(' ');});window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>keys.clear());choices[0].focus();requestAnimationFrame(loop);
+document.addEventListener('keyup',e=>{const key=(e.key||'').toLowerCase();keys.delete(key);if(key==='enter'||key==='select'||key==='accept'||e.keyCode===23||e.keyCode===66)keys.delete(' ');});window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>keys.clear());refreshCabinets();choices[0].focus();requestAnimationFrame(loop);
 </script></body></html>
