@@ -69,7 +69,11 @@
 #scoreTip{font-size:clamp(11px,2.4vh,15px);margin:5px 0}
 #menu .best-label{font:600 clamp(9px,1.8vh,14px) monospace;color:#ffe1a1}
 #menu button{position:relative}
-</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · TEST V1.5</div><h1>Chris's Retro Arcade</h1></div><a id="home" href="./games.html?v=4.5">GAME ROOM</a></header><p>Original arcade games · X / Square or keyboard X: cabinet high scores · Top 10 saved on this TV.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
+.arcade-header-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#arcadeRefresh{background:linear-gradient(#72532b,#302213);border-color:#f5d69f;white-space:nowrap}
+#arcadeRefresh:focus{outline:3px solid #fff2aa;outline-offset:2px}
+@media (orientation:landscape){.arcade-header-tools{flex-wrap:nowrap}#arcadeRefresh{padding:6px 12px;font-size:clamp(10px,2.1vh,15px)}}
+</style></head><body><main><header><div><div style="font-size:12px;letter-spacing:.2em;color:#e8c985">THE GOLDEN AGE OF GAMING · TEST V1.6</div><h1>Chris's Retro Arcade</h1></div><div class="arcade-header-tools"><button id="arcadeRefresh" type="button" aria-label="Refresh Retro Arcade">↻ REFRESH</button><a id="home" href="./games.html?v=4.6">GAME ROOM</a></div></header><p>Original arcade games · X / Square or keyboard X: cabinet high scores · Top 10 saved on this TV.</p><div id="status"><span id="connection" role="status">Press a button on your paired controller to activate it.</span><span id="input">Input: waiting</span></div>
 <section id="menu" aria-label="Choose a game">
 <button data-game="pong"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#10252a"/><path d="M120 0V110" stroke="#d5cba4" stroke-dasharray="5 7"/><rect x="22" y="24" width="7" height="42" fill="#f5d69f"/><rect x="211" y="45" width="7" height="42" fill="#83d8e0"/><circle cx="106" cy="65" r="5" fill="#fff"/><path d="M76 45L100 61" stroke="#b1d6c9" stroke-width="2"/></svg><strong>Neon Paddle</strong><small>1 player vs CPU or 2 local players</small><span>PLAY NOW</span></button>
 <button data-game="brick"><svg viewBox="0 0 240 110" aria-hidden="true"><rect width="240" height="110" fill="#201729"/><g fill="#dc895c"><rect x="24" y="12" width="44" height="13"/><rect x="72" y="12" width="44" height="13"/><rect x="120" y="12" width="44" height="13"/><rect x="168" y="12" width="44" height="13"/></g><g fill="#76c8be"><rect x="24" y="29" width="44" height="13"/><rect x="72" y="29" width="44" height="13"/><rect x="168" y="29" width="44" height="13"/></g><circle cx="134" cy="63" r="5" fill="#fff"/><rect x="94" y="94" width="48" height="6" fill="#f5d69f"/></svg><strong>Brick Bash</strong><small>1 player · Clear every brick</small><span>PLAY NOW</span></button>
@@ -146,7 +150,8 @@ function horiz(p){return button(p,14)?-1:button(p,15)?1:axis(p,0)}
 function vert(p){return button(p,12)?-1:button(p,13)?1:axis(p,1)}
 function k(a,b){return Number(keys.has(b))-Number(keys.has(a))}
 function edge(p,i){return button(p,i)&&!(prev[p.index]||[])[i]}
-function menuMove(dir){const controls=[...choices,$('#home')];const current=controls.indexOf(document.activeElement);const next=controls[current<0?0:(current+dir+controls.length)%controls.length];next.focus();next.scrollIntoView({block:"nearest",inline:"nearest"});}
+const menuControls=()=>[...choices,$('#arcadeRefresh'),$('#home')];
+function menuMove(dir){const controls=menuControls();const current=controls.indexOf(document.activeElement);const next=controls[current<0?0:(current+dir+controls.length)%controls.length];next.focus();next.scrollIntoView({block:"nearest",inline:"nearest"});}
 function updatePads(t){padList=getPads();const p=padList[0];const msg=p?padList.length+' controller'+(padList.length===1?'':'s')+' connected · '+(/xbox/i.test(p.id)?'Xbox':/dual|playstation|sony/i.test(p.id)?'PlayStation':'Gamepad')+' · '+(p.mapping==='standard'?'Standard mapping':'Unverified mapping'):'No controller detected · Pair in Fire TV settings, then press A / Cross';if(msg!==lastStatus){$('#connection').textContent=msg;lastStatus=msg;}
 const x=horiz(p),y=vert(p),inputs=[];if(x<-.23)inputs.push('LEFT');if(x>.23)inputs.push('RIGHT');if(y<-.23)inputs.push('UP');if(y>.23)inputs.push('DOWN');if(button(p,0))inputs.push('A / CROSS');if(button(p,1))inputs.push('B / CIRCLE');if(button(p,9))inputs.push('MENU');const label='Input: '+(inputs.join(' + ')||(p?'ready — move stick':'waiting'));if($('#input').textContent!==label)$('#input').textContent=label;
 if(scoreMode){
@@ -154,7 +159,7 @@ if(scoreMode){
  if(edge(p,1))scoreInput('back');else if(edge(p,0))scoreInput('ok');else if(t-scoreNavAt>220&&Math.max(Math.abs(d),Math.abs(v))>.5){scoreInput(Math.abs(d)>Math.abs(v)?(d>0?'right':'left'):(v>0?'down':'up'));scoreNavAt=t;}
  }}prev={};for(const p of padList)prev[p.index]=p.buttons.map(b=>b.pressed||b.value>.5);return;
 }
-if(p){if(!game){const d=horiz(p)||vert(p);if(Math.abs(d)>.5&&t-navAt>230){menuMove(d>0?1:-1);navAt=t;}if(edge(p,2)){const b=document.activeElement;if(choices.includes(b)&&b.dataset.game!=='pong')openScores(b.dataset.game);}else if(edge(p,0)){const active=document.activeElement;if(choices.includes(active)||active===$('#home'))active.click();else choices[0].focus();}}else if(edge(p,1)){leave();}else if(edge(p,9)){togglePause();}else if(edge(p,3)||(state.done&&edge(p,0)&&!paused)){init(game);}else if(paused&&edge(p,0)){togglePause();}}
+if(p){if(!game){const d=horiz(p)||vert(p);if(Math.abs(d)>.5&&t-navAt>230){menuMove(d>0?1:-1);navAt=t;}if(edge(p,2)){const b=document.activeElement;if(choices.includes(b)&&b.dataset.game!=='pong')openScores(b.dataset.game);}else if(edge(p,0)){const active=document.activeElement;if(menuControls().includes(active))active.click();else choices[0].focus();}}else if(edge(p,1)){leave();}else if(edge(p,9)){togglePause();}else if(edge(p,3)||(state.done&&edge(p,0)&&!paused)){init(game);}else if(paused&&edge(p,0)){togglePause();}}
 prev={};for(const p of padList)prev[p.index]=p.buttons.map(b=>b.pressed||b.value>.5);}
 function step(dt){if(paused)return;const s=state,p=padList[0],p2=padList[1];s.time+=dt;if(s.done)return;
 if(game==='pong'){let a=vert(p)||k('w','s')||k('arrowup','arrowdown'), b=vert(p2)||k('i','k');s.p1=clamp(s.p1+a*285*dt,0,H-74);if(p2||keys.has('i')||keys.has('k'))s.p2=clamp(s.p2+b*285*dt,0,H-74);else s.p2=clamp(s.p2+clamp((s.ball.y-s.p2-37)*4,-205,205)*dt,0,H-74);const o=s.ball;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y<0||o.y>H-o.h){o.y=clamp(o.y,0,H-o.h);o.vy*=-1;}for(const [x,y,dir] of [[20,s.p1,1],[W-30,s.p2,-1]]){if(o.vx*dir<0&&hit(o,{x,y,w:10,h:74})){o.x=dir>0?x+10:x-o.w;o.vx=dir*Math.min(Math.abs(o.vx)*1.06,410);o.vy=clamp((o.y+4-y-37)*7,-255,255);}}if(o.x<-15||o.x>W+15){if(o.x<0)s.b++;else s.a++;if(s.a===7||s.b===7)finish(s.a===7?'PLAYER 1 WINS':'PLAYER 2 / CPU WINS');else s.ball=newBall();}}
@@ -228,9 +233,11 @@ function gameKey(e){
  }else{
   if(key==='x'||key==='info'){const b=document.activeElement;if(choices.includes(b)&&b.dataset.game!=='pong'){e.preventDefault();openScores(b.dataset.game);}return;}
   if(key.startsWith('arrow')){e.preventDefault();menuMove(key==='arrowleft'||key==='arrowup'?-1:1);}
-  else if(ok){e.preventDefault();if(!e.repeat){const el=document.activeElement;if(choices.includes(el)||el===$('#home'))el.click();else choices[0].focus();}}
+  else if(ok){e.preventDefault();if(!e.repeat){const el=document.activeElement;if(menuControls().includes(el))el.click();else choices[0].focus();}}
  }
 }
 document.addEventListener('keydown',gameKey,true);
-document.addEventListener('keyup',e=>{const key=(e.key||'').toLowerCase();keys.delete(key);if(key==='enter'||key==='select'||key==='accept'||e.keyCode===23||e.keyCode===66)keys.delete(' ');});window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>keys.clear());refreshCabinets();choices[0].focus();requestAnimationFrame(loop);
+document.addEventListener('keyup',e=>{const key=(e.key||'').toLowerCase();keys.delete(key);if(key==='enter'||key==='select'||key==='accept'||e.keyCode===23||e.keyCode===66)keys.delete(' ');});window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>keys.clear());$('#arcadeRefresh').addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('refresh',String(Date.now()));location.replace(url.href);});
+$('#home').addEventListener('click',e=>{e.preventDefault();const url=new URL(e.currentTarget.href,location.href);url.searchParams.set('refresh',String(Date.now()));location.assign(url.href);});
+refreshCabinets();$('#arcadeRefresh').focus();requestAnimationFrame(loop);
 </script></body></html>
