@@ -1,0 +1,16 @@
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.PartyExpansion=factory();})(typeof window==='undefined'?globalThis:window,function(){
+'use strict';
+const SIZE=8, lengths=[4,3,3,2,2], suits=['Ruby','Gold','Jade','Azure'], ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function shuffle(list,rng=Math.random){let a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fleet(rng=Math.random){const ships=[];let occupied=new Set();for(const length of lengths){let options=[];for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)for(const vertical of [false,true]){const cells=Array.from({length},(_,i)=>[r+(vertical?i:0),c+(vertical?0:i)]);if(cells.every(([y,x])=>y<SIZE&&x<SIZE&&!occupied.has(y*SIZE+x)))options.push(cells.map(([y,x])=>y*SIZE+x));}if(!options.length)return fleet(rng);let cells=options[Math.floor(rng()*options.length)];cells.forEach(x=>occupied.add(x));ships.push(cells);}return {ships,shots:[]};}
+function fire(target,cell){if(!Number.isInteger(cell)||cell<0||cell>=SIZE*SIZE||target.shots.includes(cell))return null;target.shots.push(cell);const ship=target.ships.find(s=>s.includes(cell));return {hit:!!ship,sunk:!!ship&&ship.every(x=>target.shots.includes(x)),won:target.ships.every(s=>s.every(x=>target.shots.includes(x)))};}
+function remaining(f){return f.ships.filter(s=>!s.every(x=>f.shots.includes(x))).length;}
+function deck(rng=Math.random){return shuffle(suits.flatMap(s=>ranks.map(r=>({s,r}))),rng);}
+function newCards(players=2,rng=Math.random){if(!Number.isInteger(players)||players<2||players>4)throw Error('Choose 2–4 players');const pile=deck(rng),hands=Array.from({length:players},()=>pile.splice(0,7));const index=pile.findIndex(c=>c.r!=='8');const top=pile.splice(index,1)[0];return {pile,hands,discard:[top],suit:top.s,turn:0,winner:null,drawn:false,passes:0,stalled:false};}
+function canPlay(g,c){return c.r==='8'||c.s===g.suit||c.r===g.discard[g.discard.length-1].r;}
+function advance(g){g.turn=(g.turn+1)%g.hands.length;g.drawn=false;}
+function play(g,index,suit){if(g.winner!==null||g.stalled)return false;const h=g.hands[g.turn],c=h[index];if(!c||!canPlay(g,c)||(c.r==='8'&&!suits.includes(suit)))return false;h.splice(index,1);g.discard.push(c);g.suit=c.r==='8'?suit:c.s;g.passes=0;if(!h.length)g.winner=g.turn;else advance(g);return true;}
+function draw(g,rng=Math.random){if(g.winner!==null||g.stalled||g.drawn)return null;if(!g.pile.length&&g.discard.length>1){let top=g.discard.pop();g.pile=shuffle(g.discard,rng);g.discard=[top];}g.drawn=true;if(!g.pile.length)return null;const c=g.pile.pop();g.hands[g.turn].push(c);g.passes=0;return c;}
+function pass(g){if(!g.drawn||g.winner!==null||g.stalled)return false;if(!g.pile.length&&g.discard.length===1){g.passes++;if(g.passes>=g.hands.length){g.stalled=true;return true;}}advance(g);return true;}
+return {SIZE,lengths,suits,ranks,shuffle,fleet,fire,remaining,deck,newCards,canPlay,play,draw,pass};
+});
