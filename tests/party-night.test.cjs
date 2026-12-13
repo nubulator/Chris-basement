@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../party-night-engine.js');
+test('horizontal and vertical wins',()=>{let b=E.board();for(let c=0;c<4;c++)E.drop(b,c,1);assert(E.win(b,5,3));b=E.board();for(let i=0;i<4;i++)E.drop(b,1,2);assert(E.win(b,2,1));});
+test('both diagonals',()=>{let b=E.board();for(let i=0;i<4;i++)b[5-i][i]=1;assert(E.win(b,2,3));b=E.board();for(let i=0;i<4;i++)b[i+2][i]=2;assert(E.win(b,5,3));});
+test('invalid or full column and no false win',()=>{let b=E.board();for(let i=0;i<6;i++)E.drop(b,0,i%2+1);assert.equal(E.drop(b,0,1),-1);assert.equal(E.drop(b,-1,1),-1);assert(!E.win(b,0,0));});
+test('duplicate bust and distinct cards score',()=>{assert.deepEqual(E.draw([1,3],3),{bust:true,points:0});assert.deepEqual(E.draw([1,3],5),{bust:false,points:9});});
