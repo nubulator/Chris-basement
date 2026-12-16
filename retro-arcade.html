@@ -5,7 +5,7 @@
 
 /* TV safe area: allocate remaining viewport to the game, not a fixed vh canvas. */
 #stage{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;flex:1;overflow:hidden}
-#screen{display:block;width:100%;height:auto;max-width:100%;max-height:100%;margin:0;object-fit:contain;border:0;border-radius:0;aspect-ratio:16/9}
+#screen{display:block;width:100%;height:auto;max-width:100%;max-height:100%;margin:0;object-fit:contain;border:0;border-radius:0;aspect-ratio:16/9;cursor:crosshair;touch-action:none}
 #input{color:#f5d69f;font-weight:700;white-space:nowrap}
 #status{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 @media (orientation:landscape){
@@ -90,7 +90,7 @@
 <section id="play" hidden><div id="gamebar"><button id="exit">BACK TO ARCADE</button><button id="pause">PAUSE</button><span id="hud" aria-live="off"></span><button id="restart">RESTART</button></div><div id="stage"><canvas tabindex="0" id="screen" width="640" height="360" aria-label="Arcade game"></canvas></div><p id="help"></p></section><footer>Controller pilot · Xbox / PlayStation standard mapping · Keyboard fallback · Local arcade leaderboards · Three-letter initials</footer></main>
 <script>
 'use strict';
-const $=s=>document.querySelector(s), menu=$('#menu'), play=$('#play'), canvas=$('#screen'), ctx=canvas.getContext('2d'), W=640,H=360, keys=new Set(), choices=[...menu.querySelectorAll('button')];
+const $=s=>document.querySelector(s), menu=$('#menu'), play=$('#play'), canvas=$('#screen'), ctx=canvas.getContext('2d'), W=640,H=360, keys=new Set(), choices=[...menu.querySelectorAll('button')], mouse={x:320,y:180,active:false,down:false,button:0};
 let paused=false,game=null,state=null,last=0,prev={},padList=[],navAt=0,lastStatus='',lastHUD='';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const readBest=g=>{try{return Number(localStorage.getItem('retro-pilot-best-'+g))||0}catch(e){return 0}};
@@ -146,7 +146,7 @@ function wave(s){
  for(let row=0;row<4;row++)for(let col=0;col<8;col++)s.enemies.push({x:100+col*59,y:35+row*31,w:26,h:20,row,col,dive:0});
  s.bonus=game==='cat'&&s.wave%2===0?{x:-30,y:205,w:24,h:15}:null;
 }
-function init(g){paused=false;$("#pause").textContent="PAUSE";document.body.classList.add('playing');game=g;menu.hidden=true;play.hidden=false;lastHUD='';last=performance.now();keys.clear();state={score:0,done:false,reason:'',time:0};if(g==='pong'){Object.assign(state,{p1:130,p2:130,a:0,b:0,ball:newBall()});$('#help').textContent='Move: left stick up/down or D-pad. P1 keyboard W/S or arrows; P2 uses second controller or I/K. First to 7. Remote OK: pause · B/Circle: exit · Y/Triangle: restart.';}else if(g==='brick'){Object.assign(state,{x:270,lives:3,ball:{x:315,y:275,w:10,h:10,vx:160,vy:-225},bricks:[]});for(let r=0;r<5;r++)for(let c=0;c<10;c++)state.bricks.push({x:30+c*58,y:28+r*20,w:53,h:15,r});$('#help').textContent='Move: left stick, D-pad or arrow keys. Smash the outfield bricks with your bat. Remote OK or Up: pause · B/Circle: exit · Y/Triangle: restart.';}else if(g==='race'){initRace(state);}else if(g==='boxing'){initBoxing(state);}else if(g==='quest'){initQuest(state);}else if(g==='defender'){initDefender(state);}else if(isDiver(g)){Object.assign(state,{x:305,lives:3,bullets:[],shots:[],enemies:[],fire:0,wave:0,invulnerable:1.5,boost:0,bonus:null});wave(state);$('#help').textContent='Stick / arrows: move · A/Cross or remote OK: fire · Up/Menu: pause · B/Circle: exit';}else{Object.assign(state,{x:300,bullets:[],enemies:[],dir:1,fire:0});for(let r=0;r<4;r++)for(let c=0;c<9;c++)state.enemies.push({x:80+c*48,y:35+r*32,w:24,h:18});$('#help').textContent='Move: left stick, D-pad or arrows. Fire: A / Cross or Space. Remote OK: fire · Up: pause · B/Circle: exit.';}canvas.setAttribute('aria-label',g+' game');canvas.focus();}
+function init(g){paused=false;$("#pause").textContent="PAUSE";document.body.classList.add('playing');game=g;menu.hidden=true;play.hidden=false;lastHUD='';last=performance.now();keys.clear();state={score:0,done:false,reason:'',time:0};if(g==='pong'){Object.assign(state,{p1:130,p2:130,a:0,b:0,ball:newBall()});$('#help').textContent='Move: left stick up/down or D-pad. P1 keyboard W/S or arrows; P2 uses second controller or I/K. First to 7. Remote OK: pause · B/Circle: exit · Y/Triangle: restart.';}else if(g==='brick'){Object.assign(state,{x:270,lives:3,ball:{x:315,y:275,w:10,h:10,vx:160,vy:-225},bricks:[]});for(let r=0;r<5;r++)for(let c=0;c<10;c++)state.bricks.push({x:30+c*58,y:28+r*20,w:53,h:15,r});$('#help').textContent='Move: left stick, D-pad or arrow keys. Smash the outfield bricks with your bat. Remote OK or Up: pause · B/Circle: exit · Y/Triangle: restart.';}else if(g==='race'){initRace(state);}else if(g==='boxing'){initBoxing(state);}else if(g==='quest'){initQuest(state);}else if(g==='defender'){initDefender(state);}else if(isDiver(g)){Object.assign(state,{x:305,lives:3,bullets:[],shots:[],enemies:[],fire:0,wave:0,invulnerable:1.5,boost:0,bonus:null});wave(state);$('#help').textContent='Stick / arrows: move · A/Cross or remote OK: fire · Up/Menu: pause · B/Circle: exit';}else{Object.assign(state,{x:300,bullets:[],enemies:[],dir:1,fire:0});for(let r=0;r<4;r++)for(let c=0;c<9;c++)state.enemies.push({x:80+c*48,y:35+r*32,w:24,h:18});$('#help').textContent='Move: left stick, D-pad or arrows. Fire: A / Cross or Space. Remote OK: fire · Up: pause · B/Circle: exit.';}canvas.setAttribute('aria-label',g+' game');canvas.focus();mouse.active=false;mouse.down=false;$('#help').textContent+=' · Mouse: move to steer/aim, click to act';}
 function leave(){paused=false;document.body.classList.remove('playing');game=null;state=null;keys.clear();play.hidden=true;menu.hidden=false;choices[0].focus();}
 function finish(reason){state.done=true;state.reason=reason;if(game!=='pong'&&state.score>0){const rows=leaderboard(game);if(rows.length<10||state.score>rows[rows.length-1].score)openScores(game,true,state.score);else saveBest(game,state.score);}}
 function getPads(){try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(p=>p&&p.connected)}catch(e){return[]}}
@@ -168,14 +168,14 @@ if(scoreMode){
 if(p){if(!game){const d=horiz(p)||vert(p);if(Math.abs(d)>.5&&t-navAt>230){menuMove(d>0?1:-1);navAt=t;}if(edge(p,2)){const b=document.activeElement;if(choices.includes(b)&&b.dataset.game!=='pong')openScores(b.dataset.game);}else if(edge(p,0)){const active=document.activeElement;if(menuControls().includes(active))active.click();else choices[0].focus();}}else if(edge(p,1)&&game!=='boxing'){leave();}else if(edge(p,9)){togglePause();}else if(edge(p,3)&&game!=='boxing'||(state.done&&edge(p,0)&&!paused)){init(game);}else if(paused){const d=horiz(p);if(Math.abs(d)>.5&&t-navAt>230){const i=gameControls.indexOf(document.activeElement);gameControls[(Math.max(0,i)+(d>0?1:-1)+gameControls.length)%gameControls.length].focus();navAt=t;}if(edge(p,0)){const el=document.activeElement;if(gameControls.includes(el))el.click();else togglePause(false);}}}
 prev={};for(const p of padList)prev[p.index]=p.buttons.map(b=>b.pressed||b.value>.5);}
 function step(dt){if(paused)return;const s=state,p=padList[0],p2=padList[1];if(s.done)return;s.time+=dt;
-if(game==='pong'){let a=vert(p)||k('w','s')||k('arrowup','arrowdown'), b=vert(p2)||k('i','k');s.p1=clamp(s.p1+a*285*dt,0,H-74);if(p2||keys.has('i')||keys.has('k'))s.p2=clamp(s.p2+b*285*dt,0,H-74);else s.p2=clamp(s.p2+clamp((s.ball.y-s.p2-37)*4,-205,205)*dt,0,H-74);const o=s.ball;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y<0||o.y>H-o.h){o.y=clamp(o.y,0,H-o.h);o.vy*=-1;}for(const [x,y,dir] of [[20,s.p1,1],[W-30,s.p2,-1]]){if(o.vx*dir<0&&hit(o,{x,y,w:10,h:74})){o.x=dir>0?x+10:x-o.w;o.vx=dir*Math.min(Math.abs(o.vx)*1.06,410);o.vy=clamp((o.y+4-y-37)*7,-255,255);}}if(o.x<-15||o.x>W+15){if(o.x<0)s.b++;else s.a++;if(s.a===7||s.b===7)finish(s.a===7?'PLAYER 1 WINS':'PLAYER 2 / CPU WINS');else s.ball=newBall();}}
-else if(game==='brick'){s.x=clamp(s.x+(horiz(p)||k('arrowleft','arrowright')||k('a','d'))*320*dt,0,W-100);const o=s.ball;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<0||o.x>W-o.w){o.x=clamp(o.x,0,W-o.w);o.vx*=-1}if(o.y<0){o.y=0;o.vy=Math.abs(o.vy)}if(o.vy>0&&hit(o,{x:s.x,y:324,w:100,h:10})){o.y=314;o.vy=-Math.abs(o.vy);o.vx=clamp((o.x+5-s.x-50)*5,-240,240)}for(let i=s.bricks.length-1;i>=0;i--){if(hit(o,s.bricks[i])){s.bricks.splice(i,1);s.score+=10;o.vy*=-1;break;}}if(!s.bricks.length)finish('ALL BRICKS CLEARED');else if(o.y>H){s.lives--;if(!s.lives)finish('GAME OVER');else s.ball={x:315,y:275,w:10,h:10,vx:160,vy:-225};}}
+if(game==='pong'){let a=vert(p)||k('w','s')||k('arrowup','arrowdown'), b=vert(p2)||k('i','k');s.p1=mouse.active?clamp(mouse.y-37,0,H-74):clamp(s.p1+a*285*dt,0,H-74);if(p2||keys.has('i')||keys.has('k'))s.p2=clamp(s.p2+b*285*dt,0,H-74);else s.p2=clamp(s.p2+clamp((s.ball.y-s.p2-37)*4,-205,205)*dt,0,H-74);const o=s.ball;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y<0||o.y>H-o.h){o.y=clamp(o.y,0,H-o.h);o.vy*=-1;}for(const [x,y,dir] of [[20,s.p1,1],[W-30,s.p2,-1]]){if(o.vx*dir<0&&hit(o,{x,y,w:10,h:74})){o.x=dir>0?x+10:x-o.w;o.vx=dir*Math.min(Math.abs(o.vx)*1.06,410);o.vy=clamp((o.y+4-y-37)*7,-255,255);}}if(o.x<-15||o.x>W+15){if(o.x<0)s.b++;else s.a++;if(s.a===7||s.b===7)finish(s.a===7?'PLAYER 1 WINS':'PLAYER 2 / CPU WINS');else s.ball=newBall();}}
+else if(game==='brick'){s.x=mouse.active?clamp(mouse.x-50,0,W-100):clamp(s.x+(horiz(p)||k('arrowleft','arrowright')||k('a','d'))*320*dt,0,W-100);const o=s.ball;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<0||o.x>W-o.w){o.x=clamp(o.x,0,W-o.w);o.vx*=-1}if(o.y<0){o.y=0;o.vy=Math.abs(o.vy)}if(o.vy>0&&hit(o,{x:s.x,y:324,w:100,h:10})){o.y=314;o.vy=-Math.abs(o.vy);o.vx=clamp((o.x+5-s.x-50)*5,-240,240)}for(let i=s.bricks.length-1;i>=0;i--){if(hit(o,s.bricks[i])){s.bricks.splice(i,1);s.score+=10;o.vy*=-1;break;}}if(!s.bricks.length)finish('ALL BRICKS CLEARED');else if(o.y>H){s.lives--;if(!s.lives)finish('GAME OVER');else s.ball={x:315,y:275,w:10,h:10,vx:160,vy:-225};}}
 else if(game==='race'){stepRace(s,p,dt);}
 else if(game==='boxing'){stepBoxing(s,p,dt);}
 else if(game==='quest'){stepQuest(s,p,dt);}
 else if(game==='defender'){stepDefender(s,p,dt);}
 else if(isDiver(game)){stepDiver(s,p,dt);}
-else {s.x=clamp(s.x+(horiz(p)||k('arrowleft','arrowright')||k('a','d'))*300*dt,0,W-30);s.fire-=dt;if((button(p,0)||keys.has(' '))&&s.fire<=0){s.bullets.push({x:s.x+13,y:310,w:4,h:12});s.fire=.24;}const speed=35+(36-s.enemies.length)*2;let turn=s.enemies.some(e=>e.x+s.dir*speed*dt<12||e.x+e.w+s.dir*speed*dt>W-12);if(turn)s.dir*=-1;for(const e of s.enemies){e.x+=s.dir*speed*dt;if(turn)e.y+=13;}for(const b of s.bullets)b.y-=420*dt;for(let i=s.bullets.length-1;i>=0;i--){const b=s.bullets[i],j=s.enemies.findIndex(e=>hit(b,e));if(j>=0){s.enemies.splice(j,1);s.bullets.splice(i,1);s.score+=25;}else if(b.y<-12)s.bullets.splice(i,1);}if(!s.enemies.length)finish('GALAXY SAVED');else if(s.enemies.some(e=>e.y+e.h>=315))finish('GAME OVER');}}
+else {s.x=mouse.active?clamp(mouse.x-15,0,W-30):clamp(s.x+(horiz(p)||k('arrowleft','arrowright')||k('a','d'))*300*dt,0,W-30);s.fire-=dt;if((button(p,0)||keys.has(' ')||mouse.down)&&s.fire<=0){s.bullets.push({x:s.x+13,y:310,w:4,h:12});s.fire=.24;}const speed=35+(36-s.enemies.length)*2;let turn=s.enemies.some(e=>e.x+s.dir*speed*dt<12||e.x+e.w+s.dir*speed*dt>W-12);if(turn)s.dir*=-1;for(const e of s.enemies){e.x+=s.dir*speed*dt;if(turn)e.y+=13;}for(const b of s.bullets)b.y-=420*dt;for(let i=s.bullets.length-1;i>=0;i--){const b=s.bullets[i],j=s.enemies.findIndex(e=>hit(b,e));if(j>=0){s.enemies.splice(j,1);s.bullets.splice(i,1);s.score+=25;}else if(b.y<-12)s.bullets.splice(i,1);}if(!s.enemies.length)finish('GALAXY SAVED');else if(s.enemies.some(e=>e.y+e.h>=315))finish('GAME OVER');}}
 // Nine interconnected mazes. Locks and items persist during the outward and return trips.
 const QW=19,QH=11,QT=30,QX=35,QY=15;
 const qNames=['CASTLE COURTYARD','THE WATCHTOWER','FROST CRYPT','MOSS LABYRINTH','THE CATACOMBS','EMBER FORGE','FORGOTTEN SHRINE','HALL OF RUNES','THE GOLDEN VAULT'];
@@ -210,14 +210,14 @@ function qEnter(s,d){const from=s.room;s.room=d.to;s.visited.add(d.to);const bac
 function qTrapOn(s,t){return (s.time+t.phase)%3>1.85;}
 function stepQuest(s,p,dt){
  const room=s.rooms[s.room];s.inv=Math.max(0,s.inv-dt);s.cool=Math.max(0,s.cool-dt);s.swing=Math.max(0,s.swing-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);
- let dx=horiz(p)||k('arrowleft','arrowright')||k('a','d'),dy=vert(p)||k('arrowup','arrowdown')||k('w','s');const mag=Math.max(1,Math.hypot(dx,dy));dx/=mag;dy/=mag;if(dx||dy){s.faceX=dx;s.faceY=dy;}
+ let dx=mouse.down?clamp((mouse.x-s.x)/75,-1,1):(horiz(p)||k('arrowleft','arrowright')||k('a','d')),dy=mouse.down?clamp((mouse.y-s.y)/75,-1,1):(vert(p)||k('arrowup','arrowdown')||k('w','s'));const mag=Math.max(1,Math.hypot(dx,dy));dx/=mag;dy/=mag;if(dx||dy){s.faceX=dx;s.faceY=dy;}
  if(!qCollision(room,s.x+dx*132*dt,s.y))s.x+=dx*132*dt;if(!qCollision(room,s.x,s.y+dy*132*dt))s.y+=dy*132*dt;
  const pt=qTile(s.x,s.y),door=room.doors.find(d=>d.x===pt.x&&d.y===pt.y);
  if(door){if(qUnlocked(s,door.lock)){qEnter(s,door);return;}else if(s.noticeTime<.5){qNotice(s,door.lock==='vault'?'Vault requires gold key and both runes.':door.lock.toUpperCase()+' key required.');}}
  const reach=(x,y,r=18)=>Math.hypot(s.x-x,s.y-y)<r;
  if(room.item&&!s.inventory[room.item.kind]){const it=room.item,pos=qCenter(it.x,it.y);if(reach(pos.x,pos.y)){s.inventory[it.kind]=true;s.score+=300;qNotice(s,it.kind.toUpperCase()+(it.kind==='sun'||it.kind==='moon'?' rune activated!':' key found!'));}}
  const gem=qCenter(room.gem.x,room.gem.y);if(!room.gemTaken&&reach(gem.x,gem.y)){room.gemTaken=true;s.score+=125;qNotice(s,'Treasure recovered!');}
- if((button(p,0)||keys.has(' '))&&s.cool<=0){s.swing=.2;s.cool=.48;for(const e of room.foes){const ex=e.x-s.x,ey=e.y-s.y,dist=Math.hypot(ex,ey);if(e.hp>0&&dist<43&&(dist<17||(ex*s.faceX+ey*s.faceY)/Math.max(1,dist)>.2)){e.hp--;e.hit=.22;if(e.hp===0){s.score+=e.boss?800:200;qNotice(s,e.boss?'Guardian defeated!':'Monster defeated!');}}}}
+ if((button(p,0)||keys.has(' ')||mouse.down&&!mouse.dragMove)&&s.cool<=0){s.swing=.2;s.cool=.48;for(const e of room.foes){const ex=e.x-s.x,ey=e.y-s.y,dist=Math.hypot(ex,ey);if(e.hp>0&&dist<43&&(dist<17||(ex*s.faceX+ey*s.faceY)/Math.max(1,dist)>.2)){e.hp--;e.hit=.22;if(e.hp===0){s.score+=e.boss?800:200;qNotice(s,e.boss?'Guardian defeated!':'Monster defeated!');}}}}
  const pathKey=s.room+':'+pt.x+':'+pt.y;if(pathKey!==s.qPathKey){s.qPath=qDistances(room,pt.x,pt.y);s.qPathKey=pathKey;}
  for(const e of room.foes){if(e.hp<=0)continue;e.hit=Math.max(0,e.hit-dt);if(!e.target){const et=qTile(e.x,e.y);const candidates=qDirs.map(([a,b])=>({x:et.x+a,y:et.y+b})).filter(t=>qWalk(room,t.x,t.y)&&t.x>0&&t.x<QW-1&&t.y>0&&t.y<QH-1).sort((a,b)=>s.qPath[a.y][a.x]-s.qPath[b.y][b.x]);if(candidates.length&&s.qPath[candidates[0].y][candidates[0].x]<s.qPath[et.y][et.x])e.target=qCenter(candidates[0].x,candidates[0].y);}
  if(e.target){const vx=e.target.x-e.x,vy=e.target.y-e.y,d=Math.hypot(vx,vy),v=(e.boss?83:52+s.room*3)*dt;if(d<=v){e.x=e.target.x;e.y=e.target.y;e.target=null;}else if(!e.hit){e.x+=vx/d*v;e.y+=vy/d*v;}}
@@ -252,8 +252,8 @@ const near=(a,b)=>((a-b+WORLD*1.5)%WORLD)-WORLD/2;
 function initDefender(s){Object.assign(s,{x:320,y:150,dir:1,lives:3,wave:0,fire:0,inv:1.5});defenderWave(s);$('#help').textContent='Stick / arrows: fly · A/Cross or OK: fire · Catch falling dogs · Menu / Play-Pause: pause · B/Circle: exit';}
 function defenderWave(s){s.wave++;s.dogs=Array.from({length:6},(_,i)=>({x:wrap(130+i*300),y:305,status:'ground'}));s.ufos=Array.from({length:Math.min(10,4+s.wave)},(_,i)=>({x:wrap(160+i*WORLD/(4+s.wave)),y:45+i%3*22,w:28,h:14,carry:null,dir:i%2?1:-1}));s.bullets=[];s.shots=[];s.enemyTimer=1.2;}
 function stepDefender(s,p,dt){
- let dx=horiz(p)||k('arrowleft','arrowright')||k('a','d'),dy=vert(p)||k('arrowup','arrowdown')||k('w','s');if(dx)s.dir=Math.sign(dx);s.x=wrap(s.x+dx*245*dt);s.y=clamp(s.y+dy*170*dt,20,290);
- s.inv=Math.max(0,s.inv-dt);s.fire-=dt;if((button(p,0)||keys.has(' '))&&s.fire<=0){s.bullets.push({x:wrap(s.x+s.dir*16),y:s.y+7,dir:s.dir,life:.9});s.fire=.18;}
+ let dx=mouse.active?clamp((mouse.x-W/2)/100,-1,1):(horiz(p)||k('arrowleft','arrowright')||k('a','d')),dy=mouse.active?clamp((mouse.y-s.y)/80,-1,1):(vert(p)||k('arrowup','arrowdown')||k('w','s'));if(dx)s.dir=Math.sign(dx);s.x=wrap(s.x+dx*245*dt);s.y=clamp(s.y+dy*170*dt,20,290);
+ s.inv=Math.max(0,s.inv-dt);s.fire-=dt;if((button(p,0)||keys.has(' ')||mouse.down)&&s.fire<=0){s.bullets.push({x:wrap(s.x+s.dir*16),y:s.y+7,dir:s.dir,life:.9});s.fire=.18;}
  const close=(a,b,rx,ry)=>Math.abs(near(a.x,b.x))<rx&&Math.abs(a.y-b.y)<ry;
  for(const u of s.ufos){if(u.carry!==null){const dog=s.dogs[u.carry];u.y-=42*dt;dog.x=u.x;dog.y=u.y+18;if(u.y<5){dog.status='lost';u.carry=null;u.y=48;}}else{let idx=-1,dist=Infinity;for(let i=0;i<s.dogs.length;i++){const d=s.dogs[i];if(d.status==='ground'&&Math.abs(near(d.x,u.x))<dist){dist=Math.abs(near(d.x,u.x));idx=i;}}if(idx>=0){const d=s.dogs[idx],delta=near(d.x,u.x);u.x=wrap(u.x+clamp(delta,-65*dt,65*dt));u.y=Math.min(288,u.y+34*dt);if(Math.abs(delta)<16&&u.y>=280){u.carry=idx;d.status='carried';}}else{u.x=wrap(u.x+u.dir*70*dt);u.y=clamp(u.y+Math.sin(s.time*2+u.x)*30*dt,30,260);}}}
  s.enemyTimer-=dt;if(s.enemyTimer<=0&&s.ufos.length){const u=s.ufos.reduce((a,b)=>Math.abs(near(a.x,s.x))<Math.abs(near(b.x,s.x))?a:b);const dx=near(s.x,u.x),dy=s.y-u.y,d=Math.hypot(dx,dy)||1;s.shots.push({x:u.x,y:u.y,vx:dx/d*120,vy:dy/d*120,life:3});s.enemyTimer=Math.max(.5,1.45-s.wave*.08);}
@@ -308,7 +308,7 @@ function initRace(s){
 }
 function rWarn(s,msg){s.warning=msg;s.warnTime=2.1;}
 function stepRace(s,p,dt){
- const dx=horiz(p)||k('arrowleft','arrowright')||k('a','d'),dy=vert(p)||k('arrowup','arrowdown')||k('w','s'),boost=(button(p,0)||keys.has(' '))&&s.boost>0&&s.slip<=0&&s.slow<=0;
+ const dx=mouse.active?clamp((mouse.x-W/2)/140,-1,1):(horiz(p)||k('arrowleft','arrowright')||k('a','d')),dy=mouse.active?clamp((H*.55-mouse.y)/80,-1,1):(vert(p)||k('arrowup','arrowdown')||k('w','s')),boost=(button(p,0)||keys.has(' '))&&s.boost>0&&s.slip<=0&&s.slow<=0;
  const normalTarget=dy>.4?48:boost?285:dy<-.4?235:175;
  const target=s.slow>0?Math.min(normalTarget,235*s.slowCap):normalTarget;
  s.speed+=(target-s.speed)*Math.min(1,dt*(s.slow>0?5:2.7));if(s.slow>0)s.speed=Math.min(s.speed,235*s.slowCap);
@@ -381,8 +381,8 @@ function bKnockdown(s,player){
  else{s.enemyDowns++;s.roundEnemyDown++;s.phase='enemyDown';s.enemyRise=s.enemyDowns===1?4:s.enemyDowns===2?7:Infinity;s.message='OPPONENT DOWN!';s.score+=300;}
 }
 function stepBoxing(s,p,dt){
- const o=bOpp[s.round],pressed=button(p,0)||keys.has(' '),leftPressed=button(p,2)||keys.has('x'),tap=pressed&&!s.press,leftTap=leftPressed&&!s.pressLeft;s.press=pressed;s.pressLeft=leftPressed;
- s.side=horiz(p)||k('arrowleft','arrowright');s.block=button(p,1)||keys.has('b')||(vert(p)||k('arrowup','arrowdown'))>.4;s.elapsed+=dt;
+ const o=bOpp[s.round],pressed=button(p,0)||keys.has(' ')||(mouse.down&&mouse.button===0),leftPressed=button(p,2)||keys.has('x'),tap=pressed&&!s.press,leftTap=leftPressed&&!s.pressLeft;s.press=pressed;s.pressLeft=leftPressed;
+ s.side=mouse.active?clamp((mouse.x-W/2)/100,-1,1):(horiz(p)||k('arrowleft','arrowright'));s.block=button(p,1)||keys.has('b')||mouse.down&&mouse.button===2||(vert(p)||k('arrowup','arrowdown'))>.4;s.elapsed+=dt;
  s.visualSide+=(s.side-s.visualSide)*Math.min(1,dt*12);s.visualGuard+=((s.block?1:0)-s.visualGuard)*Math.min(1,dt*15);
  if(s.phase==='intro'||s.phase==='card'){s.sceneClock=Math.max(0,s.sceneClock-dt);if(s.sceneClock<=0){if(s.phase==='intro'){s.phase='card';s.sceneClock=B_CARD_SECONDS;}else{s.phase='wait';s.timer=1.2;s.message='FIGHT!';}}return;}
  if(s.phase==='break'){s.breakClock-=dt;if(s.breakClock<=0){if(s.breakKind==='round'){s.boutRound++;bStartRound(s);}else if(s.breakKind==='advance'){s.round++;if(s.round===bOpp.length){finish('ARCADE CHAMPION!');return;}bStartBout(s);}else finish('BOUT LOST — DECISION');}return;}
@@ -453,8 +453,8 @@ function drawBoxing(s){
 }
 function stepDiver(s,p,dt){
  s.waveClock+=dt;s.invulnerable=Math.max(0,s.invulnerable-dt);s.boost=Math.max(0,s.boost-dt);
- s.x=clamp(s.x+(horiz(p)||k('arrowleft','arrowright')||k('a','d'))*300*dt,0,W-30);
- s.fire-=dt;if((button(p,0)||keys.has(' '))&&s.fire<=0){s.bullets.push({x:s.x+13,y:309,w:4,h:12});if(s.boost>0)s.bullets.push({x:s.x+3,y:309,w:4,h:12});s.fire=s.boost>0?.13:.22;}
+ s.x=mouse.active?clamp(mouse.x-15,0,W-30):clamp(s.x+(horiz(p)||k('arrowleft','arrowright')||k('a','d'))*300*dt,0,W-30);
+ s.fire-=dt;if((button(p,0)||keys.has(' ')||mouse.down)&&s.fire<=0){s.bullets.push({x:s.x+13,y:309,w:4,h:12});if(s.boost>0)s.bullets.push({x:s.x+3,y:309,w:4,h:12});s.fire=s.boost>0?.13:.22;}
  const swing=Math.sin(s.waveClock*(game==='cat'?1.4:1.9))*45;
  s.diveTimer-=dt;if(s.diveTimer<=0){const ready=s.enemies.filter(e=>!e.dive);if(ready.length){const e=ready[Math.floor(Math.random()*ready.length)];e.dive=.001;e.startX=e.x;e.startY=e.y;e.target=clamp(s.x+15,20,W-40);}s.diveTimer=Math.max(.45,(game==='cat'?1.7:1.3)-s.wave*.1);}
  for(const e of s.enemies){if(e.dive){e.dive+=dt;const q=e.dive/2.6;if(q>=1)e.dive=0;else{e.x=e.startX+(e.target-e.startX)*Math.min(1,q*2)+Math.sin(q*Math.PI*2)*75*(e.col%2?1:-1);e.y=e.startY+Math.sin(q*Math.PI)*(325-e.startY);}}if(!e.dive){e.x=100+e.col*59+swing;e.y=35+e.row*31+Math.sin(s.waveClock*2+e.col*.5)*4;}}
@@ -511,6 +511,11 @@ choices.forEach(b=>b.addEventListener('click',()=>init(b.dataset.game)));$('#exi
 const gameControls=[$('#exit'),$('#pause'),$('#restart')];
 function togglePause(force){if(!game)return;paused=typeof force==='boolean'?force:!paused;keys.clear();$('#pause').textContent=paused?'RESUME':'PAUSE';if(paused)$('#pause').focus();else canvas.focus();}
 $('#pause').addEventListener('click',()=>togglePause());
+canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();mouse.x=clamp((e.clientX-r.left)*W/r.width,0,W);mouse.y=clamp((e.clientY-r.top)*H/r.height,0,H);mouse.active=true;});
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture?.(e.pointerId);mouse.button=e.button;mouse.down=true;mouse.active=true;canvas.focus();if(state?.done)init(game);});
+canvas.addEventListener('pointerup',e=>{mouse.down=false;});
+canvas.addEventListener('pointercancel',()=>{mouse.down=false;});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
 function gameKey(e){
  const key=(e.key||'').toLowerCase(), ok=key==='enter'||key==='select'||key==='accept'||e.keyCode===23||e.keyCode===66, back=key==='escape'||key==='browserback'||key==='goback';
  if(scoreMode){if(back||ok||key.startsWith('arrow')){e.preventDefault();if(back)scoreInput('back');else if(ok){if(!e.repeat){if(document.activeElement===$('#scoreSave'))closeScores(true);else if(document.activeElement===$('#scoreSkip'))closeScores(false);else scoreInput('ok');}}else scoreInput(key.slice(5));}else if(scoreMode==='entry'&&/^[a-z]$/.test(key)){e.preventDefault();initials[letterIndex]=alphabet.indexOf(key.toUpperCase());renderScores();}return;}
