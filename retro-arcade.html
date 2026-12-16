@@ -210,7 +210,7 @@ function qEnter(s,d){const from=s.room;s.room=d.to;s.visited.add(d.to);const bac
 function qTrapOn(s,t){return (s.time+t.phase)%3>1.85;}
 function stepQuest(s,p,dt){
  const room=s.rooms[s.room];s.inv=Math.max(0,s.inv-dt);s.cool=Math.max(0,s.cool-dt);s.swing=Math.max(0,s.swing-dt);s.noticeTime=Math.max(0,s.noticeTime-dt);
- let dx=mouse.down?clamp((mouse.x-s.x)/75,-1,1):(horiz(p)||k('arrowleft','arrowright')||k('a','d')),dy=mouse.down?clamp((mouse.y-s.y)/75,-1,1):(vert(p)||k('arrowup','arrowdown')||k('w','s'));const mag=Math.max(1,Math.hypot(dx,dy));dx/=mag;dy/=mag;if(dx||dy){s.faceX=dx;s.faceY=dy;}
+ let dx=mouse.active?clamp((mouse.x-s.x)/75,-1,1):(horiz(p)||k('arrowleft','arrowright')||k('a','d')),dy=mouse.active?clamp((mouse.y-s.y)/75,-1,1):(vert(p)||k('arrowup','arrowdown')||k('w','s'));const mag=Math.max(1,Math.hypot(dx,dy));dx/=mag;dy/=mag;if(dx||dy){s.faceX=dx;s.faceY=dy;}
  if(!qCollision(room,s.x+dx*132*dt,s.y))s.x+=dx*132*dt;if(!qCollision(room,s.x,s.y+dy*132*dt))s.y+=dy*132*dt;
  const pt=qTile(s.x,s.y),door=room.doors.find(d=>d.x===pt.x&&d.y===pt.y);
  if(door){if(qUnlocked(s,door.lock)){qEnter(s,door);return;}else if(s.noticeTime<.5){qNotice(s,door.lock==='vault'?'Vault requires gold key and both runes.':door.lock.toUpperCase()+' key required.');}}
