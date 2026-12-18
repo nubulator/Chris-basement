@@ -1,0 +1,66 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ison Retro Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:3vw;color:#fff6da;background:radial-gradient(ellipse at 80% 0,#362250,transparent 65%),#0d1020;min-height:100vh;font:17px system-ui}header,section,article,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}button,input,select,a{font:inherit;font-weight:650;background:#202440;color:inherit;border:1px solid #595777;border-radius:10px;padding:12px;text-decoration:none;max-width:100%}button,a,select{cursor:pointer}button:hover,a:hover,:focus-visible{outline:3px solid #ffca67}h1{font:bold italic clamp(36px,7vw,86px)/1 sans-serif;letter-spacing:-.055em;text-transform:uppercase;text-shadow:0 4px #e84575,0 8px #612968;margin:24px 0}small,b{font:bold 14px monospace;letter-spacing:2px;color:#63edda}#add,[aria-pressed=true]{background:#63edda;color:#101027}p{color:#d1cde6;line-height:1.5}nav{border-top:1px solid #54506b;margin-top:24px;padding-top:20px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px}article{background:#1e203b;padding:15px;border-radius:14px;border-top:4px solid var(--accent);box-shadow:0 6px #090b19}article button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}article small{display:block;color:var(--accent);margin-bottom:7px}#empty{padding:35px;text-align:center;border:2px dashed #595777;border-radius:16px}#stage{height:calc(100dvh - 90px);margin-top:10px}body.play{padding:10px;max-width:none}svg{width:100%;max-width:210px} [hidden]{display:none}
+</style>
+<div id=lobby><header><a href="./games.html">‹ Game Room</a><b>ISON • PLAYER 01</b></header>
+<h1>Ison Retro Arcade</h1>
+<p>Import your own unzipped games. They stay in this browser on this device. Clearing site data removes the library and saves.</p>
+<section><button id=add>＋ Add ROMs</button><input hidden multiple type=file id=files><select id=system aria-label="Console"></select><input id=find type=search placeholder="Search games" aria-label="Search games"></section>
+<p>For .bin files, select Atari 2600 or Genesis before importing. Internet required for EmulatorJS.</p>
+<nav><button>All games</button><button>★ Favorites</button><button>Recent</button><button id=random>⚄ Surprise me</button></nav>
+<p id=status role=status></p><main></main>
+<div id=empty><svg viewBox="0 0 200 82" aria-hidden=true><path fill="#686497" d="M22 8H178L196 65 184 78H151L128 55H72L49 78H16L4 65Z"/><path fill="#171832" d="M40 18h12v12h12v12H52v12H40V42H28V30h12Z"/><circle cx="144" cy="41" r="9" fill="#ffca67"/><circle cx="165" cy="26" r="9" fill="#ff527c"/><path stroke="#63edda" stroke-width="5" d="M86 37h10m7 0h10"/></svg><h2>Choose a cartridge</h2><p id=formats></p><a href="./retro-arcade.html">Play original arcade games ›</a></div></div>
+<div hidden id=player><header><button id=exit>‹ Library</button><b id=title></b><button id=full>Full screen</button></header><div id=stage></div></div>
+<script>
+const $=s=>document.querySelector(s), systems={atari2600:['Atari 2600','a26'],nes:['NES','nes'],snes:['Super Nintendo','sfc smc'],segaMD:['Genesis','gen md smd'],gb:['Game Boy','gb gbc'],gba:['Game Boy Advance','gba'],segaMS:['Master System','sms'],segaGG:['Game Gear','gg'],n64:['Nintendo 64','z64 n64 v64']},filter=$('#system'),tabs=[...document.querySelectorAll('nav button')],msg=$('#status')
+filter.add(new Option('All consoles',''))
+for(const [id,[name,ext]] of Object.entries(systems))filter.add(new Option(name+' · '+ext,id))
+$('#formats').textContent=Object.values(systems).map(x=>x[0]).join(' • ')
+let db,items=[],visible=[],mode=0
+const req=indexedDB.open('isonCartridges',1)
+req.onupgradeneeded=()=>req.result.createObjectStore('games',{keyPath:'id'})
+req.onerror=()=>msg.textContent='Browser storage unavailable. Enable site data to import games.'
+const table=()=>db.transaction('games','readwrite').objectStore('games')
+function refresh(note=''){table().getAll().onsuccess=e=>{items=e.target.result;render(note)}}
+req.onsuccess=()=>{db=req.result;refresh()}
+function render(note=''){
+visible=items.filter(g=>(!filter.value||filter.value===g.core)&&g.name.toLowerCase().includes($('#find').value.toLowerCase())&&(!mode||(mode===1?g.star:g.time))).sort((a,b)=>mode===2?b.time-a.time:a.name.localeCompare(b.name))
+tabs.slice(0,3).forEach((t,i)=>t.setAttribute('aria-pressed',i===mode))
+msg.textContent=note||visible.length+' games shown • '+items.length+' stored'
+$('#empty').hidden=!!items.length
+$('#random').disabled=!visible.length
+$('main').replaceChildren()
+for(const g of visible){
+const card=document.createElement('article')
+card.style.setProperty('--accent',['#64eed8','#ffc762','#ff91af','#afaaff'][Object.keys(systems).indexOf(g.core)%4])
+function button(label,tip,click){const el=document.createElement('button');el.textContent=label;el.title=tip;el.setAttribute('aria-label',tip+' '+g.name);el.onclick=click;card.append(el);return el}
+const play=button('▶ '+g.name,'Play',()=>launch(g)),tag=document.createElement('small')
+tag.textContent=systems[g.core][0];play.prepend(tag)
+button(g.star?'★':'☆','Toggle favorite',()=>{g.star=!g.star;table().put(g);render()})
+button('×','Remove',()=>{if(confirm('Remove '+g.name+' from this browser?')){table().delete(g.id);refresh()}})
+$('main').append(card)
+}}
+tabs.slice(0,3).forEach((t,i)=>t.onclick=()=>{mode=i;render()})
+$('#random').onclick=()=>launch(visible[Math.floor(Math.random()*visible.length)])
+filter.onchange=$('#find').oninput=()=>render()
+$('#add').onclick=()=>$('#files').click()
+$('#files').onchange=async e=>{
+if(!db)return
+let added=0,skip=0,failed=0
+for(const file of Array.from(e.target.files)){
+const ext=file.name.split('.').pop().toLowerCase(),core=ext==='bin'&&['atari2600','segaMD'].includes(filter.value)?filter.value:Object.keys(systems).find(k=>systems[k][1].split(' ').includes(ext))
+if(!core||!file.size||file.size>67108864){skip++;continue}
+const id=core+'-'+file.name
+await new Promise(done=>{const tx=table().add({id,core,file,name:file.name.replace(/\.[^.]+$/,''),time:0});tx.transaction.oncomplete=()=>{added++;done()};tx.transaction.onabort=()=>{failed++;done()}})
+}
+e.target.value='';mode=0;filter.value=$('#find').value='';refresh(added+' added • '+skip+' unsupported or over 64 MiB • '+failed+' duplicate or storage errors')
+}
+function launch(g){
+g.time=Date.now();table().put(g)
+$('#lobby').hidden=true;$('#player').hidden=false;document.body.className='play';$('#title').textContent=g.name
+window.EJS_player='#stage';window.EJS_core=g.core;window.EJS_gameUrl=URL.createObjectURL(g.file);window.EJS_gameName=g.id.replace(/[^a-z0-9_. -]/gi,'_');window.EJS_pathtodata='https://cdn.emulatorjs.org/4.2.3/data/';window.EJS_startOnLoaded=true
+const s=document.createElement('script');s.src=EJS_pathtodata+'loader.js';s.onerror=()=>$('#stage').textContent='EmulatorJS could not load. Check your connection and retry.';document.body.append(s)
+}
+$('#exit').onclick=()=>location.reload()
+$('#full').onclick=()=>{if($('#stage').requestFullscreen)$('#stage').requestFullscreen();else $('#title').textContent='Use the player fullscreen control'}
+</script></html>
