@@ -1325,7 +1325,9 @@ async function loadMyTeams(){
  }));
  // Reuse published scoreboard lines for matching favorite-team events.
  for(const g of results){const match=games.find(x=>x.id&&x.id===g.id&&x.odds);if(match)g.odds=mergePublishedOdds(g.odds,match.odds);}
- myTeams=results;display();updateGameDay();
+ // Hide off-season Ohio State football until an actual game is within 45 days.
+ // Like MLB, keep other teams visible and restore Buckeyes automatically near kickoff.
+ myTeams=results.filter(g=>g.league!=='Ohio State Football'||(g.id&&Number.isFinite(g.date)&&g.date>0&&g.date<=now+45*86400000));display();updateGameDay();
  await Promise.all(myTeams.filter(g=>g.id).map(async g=>{
   const path=favoriteTeams.find(t=>t.name===g.league)?.path;
   if(path)await refreshFavoriteOdds(g,path);
