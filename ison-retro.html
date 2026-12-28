@@ -1,7 +1,7 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ison Retro Arcade</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:3vw;color:#fff6da;background:radial-gradient(ellipse at 80% 0,#362250,transparent 65%),#0d1020;min-height:100vh;font:17px system-ui}header,section,article,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}button,input,select,a{font:inherit;font-weight:650;background:#202440;color:inherit;border:1px solid #595777;border-radius:10px;padding:12px;text-decoration:none;max-width:100%}button,a,select{cursor:pointer}button:hover,a:hover,:focus-visible{outline:3px solid #ffca67}h1{font:bold italic clamp(36px,7vw,86px)/1 sans-serif;letter-spacing:-.055em;text-transform:uppercase;text-shadow:0 4px #e84575,0 8px #612968;margin:24px 0}small,b{font:bold 14px monospace;letter-spacing:2px;color:#63edda}#add,[aria-pressed=true]{background:#63edda;color:#101027}p{color:#d1cde6;line-height:1.5}nav{border-top:1px solid #54506b;margin-top:24px;padding-top:20px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px}article{background:#1e203b;padding:15px;border-radius:14px;border-top:4px solid var(--accent);box-shadow:0 6px #090b19}article button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}article small{display:block;color:var(--accent);margin-bottom:7px}#empty{padding:35px;text-align:center;border:2px dashed #595777;border-radius:16px}#stage{height:calc(100dvh - 90px);margin-top:10px}body.play{padding:10px;max-width:none}svg{width:100%;max-width:210px} [hidden]{display:none}
-body{max-width:1620px;padding:2vw 3vw 8vw}h1{font-size:clamp(31px,4vw,64px);margin:14px 0 22px}#lobby>p{font-size:14px;margin:10px 0}nav{margin:12px 0;padding:12px 0 0}button,select,input,a{padding:9px 13px}main{grid-template-columns:repeat(auto-fill,minmax(min(184px,44%),1fr));gap:20px 14px}article{display:grid;grid-template-columns:1fr auto;gap:2px;padding:6px;align-content:start;min-width:0;position:relative}article button{border:0;background:transparent;padding:6px}article button:first-child{grid-column:1/-1;align-self:start;font-size:17px;line-height:1.22}article small{font-size:12px;margin:10px 0 5px}article button:nth-child(2){text-align:left;color:#ffca67;font-size:22px;padding:0 7px}article button:last-child{color:#aaa5be;padding:0 9px}article.selected{outline:4px solid #ffca67;box-shadow:0 0 22px #ffca6750;background:#35304d}article.selected button:first-child{outline:0}.cover{display:grid;place-items:center;aspect-ratio: .76;overflow:hidden;background:linear-gradient(150deg,#211f36,#090b18);border-radius:6px}.cover img{height:100%;width:100%;min-height:0;object-fit:contain}.cover strong{font:bold italic 21px/1.2 system-ui;word-break:normal;padding:14px;text-align:center;color:var(--accent);border-block:6px double}#hint{position:fixed;bottom:0;left:0;right:0;padding:11px;background:#101024f7;text-align:center;color:#ffe4a4;font:bold 16px system-ui;box-shadow:0 -4px 20px #08081d;z-index:4}#status{color:#63edda;font-weight:bold}#lobby{padding-bottom:70px}#player header{flex-wrap:nowrap}#title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center}@media(max-width:650px){#hint{font-size:12px}main{gap:12px 8px}article button:first-child{font-size:14px}nav button{font-size:14px;padding:8px}}</style>
+body{max-width:1620px;padding:2vw 3vw 8vw}h1{font-size:clamp(31px,4vw,64px);margin:14px 0 22px}#lobby>p{font-size:14px;margin:10px 0}nav{margin:12px 0;padding:12px 0 0}button,select,input,a{padding:9px 13px}main{grid-template-columns:repeat(auto-fill,minmax(min(184px,44%),1fr));gap:20px 14px}article{display:grid;grid-template-columns:1fr auto;gap:2px;padding:6px;align-content:start;min-width:0;position:relative}article button{border:0;background:transparent;padding:6px}article button:first-child{grid-column:1/-1;align-self:start;font-size:17px;line-height:1.22}article small{font-size:12px;margin:10px 0 5px}article button:nth-child(2){text-align:left;color:#ffca67;font-size:22px;padding:0 7px}article button:last-child{color:#aaa5be;padding:0 9px}article.selected{outline:4px solid #ffca67;box-shadow:0 0 22px #ffca6750;background:#35304d}article.selected button:first-child{outline:0}.cover{display:grid;place-items:center;aspect-ratio: .76;overflow:hidden;background:linear-gradient(150deg,#211f36,#090b18);border-radius:6px}.cover img{height:100%;width:100%;min-height:0;object-fit:contain}.cover strong{font:bold italic 21px/1.2 system-ui;word-break:normal;padding:14px;text-align:center;color:var(--accent);border-block:6px double}#hint{position:fixed;bottom:0;left:0;right:0;padding:11px;background:#101024f7;text-align:center;color:#ffe4a4;font:bold 16px system-ui;box-shadow:0 -4px 20px #08081d;z-index:4}#status{color:#63edda;font-weight:bold}#lobby{padding-bottom:70px}#player header{flex-wrap:nowrap}#title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center}@media(max-width:650px){#hint{font-size:12px}main{gap:12px 8px}article button:first-child{font-size:14px}nav button{font-size:14px;padding:8px}}@media(min-width:850px) and (max-height:850px){body{padding-top:12px}#lobby h1{font-size:36px;margin:0 0 12px}#lobby>header{float:right}#lobby>p:not(#status){margin:4px 0;font-size:13px}#lobby nav{margin-top:8px;padding-top:8px}#lobby>section{clear:both}}#hint{font-size:clamp(12px,1.2vw,18px)}</style>
 <div id=lobby><header><a href="./games.html">‹ Game Room</a><b>ISON • PLAYER 01</b></header>
 <h1>Ison Retro Arcade</h1>
 <p>Import your own unzipped games. They stay in this browser on this device. Clearing site data removes the library and saves.</p>
@@ -26,6 +26,15 @@ req.onsuccess=()=>{db=req.result;filter.value=saved.system||'';mode=saved.mode||
 const titleOf=n=>n.replace(/^Pitfall!_\(1982\).*/,'Pitfall!').split(' (')[0].split(' ~')[0].replace(/^David Crane's /,'').replace(/^Pitfall! -.*/,'Pitfall!').replace(/^(.*), The$/,'The $1')
 const isAtari=g=>/^atari(2600|7800)$/.test(g.core)
 const display=g=>isAtari(g)?titleOf(g.name):g.name
+const artIndex=new Map()
+async function alternateCover(sys,title){
+ if(!artIndex.has(sys))artIndex.set(sys,fetch('https://api.github.com/repos/libretro-thumbnails/Atari_-_'+sys+'/git/trees/master?recursive=1',{referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():{}).then(d=>(d.tree||[]).map(e=>e.path).filter(p=>/^Named_Boxarts\/.*\.png$/i.test(p)).map(p=>p.slice(14,-4))).catch(()=>[]))
+ const names=await artIndex.get(sys)
+ const norm=n=>titleOf(n).toLowerCase().replace(/[^a-z0-9]/g,'')
+ const key=norm(title)
+ const found=names.filter(n=>norm(n)===key&&!/proto|aftermarket|demo\)|hack\)/i.test(n))
+ return found.find(n=>n.includes('USA'))||found[0]
+}
 function cover(play,g){
  const box=document.createElement('span'),img=new Image(),label=document.createElement('strong')
  box.className='cover';label.textContent=display(g);box.append(label);play.prepend(box)
@@ -34,7 +43,13 @@ function cover(play,g){
  const candidates=[...new Set([name,name.replace(' (Japan, USA) (En)',' (USA)').replace(/ \((Rev 1|Alt|NTSC)\)$/,''),display(g)+' (USA)'].map(v=>v.replace(/[&*\/:<>?\\|"]/g,'_')))]
  img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer'
  img.onload=()=>{label.remove();img.hidden=false}
- img.onerror=()=>{if(candidates.length)next();else img.remove()}
+ img.onerror=async()=>{
+ if(!img.isConnected)return
+ if(candidates.length)return next()
+ img.onerror=()=>img.remove()
+ const other=await alternateCover(sys,name)
+ if(img.isConnected)img.src='https://thumbnails.libretro.com/Atari%20-%20'+sys+'/Named_Boxarts/'+encodeURIComponent(other||name)+'.png'
+}
  function next(){img.src='https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_'+sys+'/master/Named_Boxarts/'+encodeURIComponent(candidates.shift())+'.png'}
  img.style.position='absolute';img.style.inset=0;box.style.position='relative';box.append(img);next()
 }
@@ -125,7 +140,7 @@ function launch(g){
 if($('#lobby').hidden)return
 try{sessionStorage.setItem('arcadeView',JSON.stringify({system:filter.value,mode,q:$('#find').value,id:g.id}))}catch{}
 g.time=Date.now();table().put(g)
-$('#lobby').hidden=true;$('#player').hidden=false;document.body.className='play';$('#title').textContent=display(g)
+$('#lobby').hidden=true;$('main').replaceChildren();$('#player').hidden=false;document.body.className='play';$('#title').textContent=display(g)
 window.EJS_player='#stage';window.EJS_core=g.core;window.EJS_gameUrl=URL.createObjectURL(g.file);window.EJS_gameName=g.id.replace(/[^a-z0-9_. -]/gi,'_');window.EJS_pathtodata='https://cdn.emulatorjs.org/4.2.3/data/';window.EJS_startOnLoaded=true
 const s=document.createElement('script');s.src=EJS_pathtodata+'loader.js';s.onerror=()=>$('#stage').textContent='EmulatorJS could not load. Check your connection and retry.';document.body.append(s)
 }
