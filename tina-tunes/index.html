@@ -91,19 +91,19 @@ function cue(fn){
 }
 function clearWait(){clearTimeout(pauseTimer);waiting=[]}
 function playback(e){
- streaming=!e.data.isPaused;
+ streaming=!e.data.isPaused;if(!local)id('stream').textContent=streaming?'Pause Spotify':'Play Spotify';
  if(streaming&&local){controller.pause();return}
  if(!streaming&&waiting.length){clearTimeout(pauseTimer);restore=true;let todo=waiting;waiting=[];todo.forEach(f=>f())}
  else if(streaming&&(spoken||active.size)){controller.pause()}
 }
-function showLocal(v){local=v;id('music').hidden=!v;id('spotify').hidden=v;id('stream').classList.toggle('on',!v);id('files').classList.toggle('on',v)}
+function showLocal(v){local=v;id('stream').textContent=v?'Spotify':'Play Spotify';id('music').hidden=!v;id('spotify').hidden=v;id('stream').classList.toggle('on',!v);id('files').classList.toggle('on',v)}
 function openPlaylist(){
  if(!pack.tracks){id('config').showModal();return}
  audio.pause();showLocal(false);restore=false;clearWait();
  let token=++loadVersion;controller?.destroy?.();controller=null;streaming=false;
- id('empty').hidden=true;const root=el('div');id('embed').replaceChildren(root);
+ id('empty').hidden=true;id('stream').textContent='Spotify…';const root=el('div');id('embed').replaceChildren(root);
  function init(api){if(token!==loadVersion)return;
- api.createController(root,{uri:'spotify:playlist:'+pack.tracks,width:'100%',height:82},c=>{if(token!==loadVersion){c.destroy?.();return}controller=c;c.addListener('playback_update',playback)})}
+ api.createController(root,{uri:'spotify:playlist:'+pack.tracks,width:'100%',height:82},c=>{if(token!==loadVersion){c.destroy?.();return}controller=c;id('stream').textContent=local?'Spotify':'Play Spotify';c.addListener('playback_update',playback)})}
  if(window.spApi)init(window.spApi);else{
  window.onSpotifyIframeApiReady=a=>{window.spApi=a;init(a)};
  if(!id('spotifyScript')){let script=el('script');script.src='https://open.spotify.com/embed/iframe-api/v1';script.id='spotifyScript';script.onerror=()=>{script.remove();msg('Spotify unavailable. Check internet or choose Music files.')};document.body.append(script)}
@@ -121,7 +121,7 @@ id('transport').onclick=()=>audio.paused?startMusic():audio.pause();
 id('next').onclick=audio.onended=()=>pickTrack(slot+1);id('prev').onclick=()=>pickTrack(slot-1);
 audio.onplay=()=>id('transport').textContent='Pause';audio.onpause=()=>id('transport').textContent='Play';
 id('musicVol').oninput=id('duck').onchange=level;
-id('stream').onclick=()=>{if(!pack.tracks)id('config').showModal();else if(controller){audio.pause();showLocal(false)}else openPlaylist()};
+id('stream').onclick=()=>{if(!pack.tracks)id('config').showModal();else if(controller){audio.pause();if(local)showLocal(false);if(spoken||active.size){msg('Stop DJ + FX before starting Spotify.');return}restore=false;controller.togglePlay()}else openPlaylist()};
 id('use').onclick=()=>{let m=id('playlist').value.trim().match(/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)?([A-Za-z0-9]{22})(?:\?.*)?$/);if(!m)return alert('Enter a Spotify playlist link.');pack.tracks=m[1];id('config').close();openPlaylist()};
 function stopFX(){play('stop');release()}
 function finish(t){if(t!==epoch)return;spoken=null;release();render()}
@@ -209,7 +209,7 @@ function populate(){
  id('pick').selectedIndex=index;id('line').value=r.text;id('guest').value=r.name;update()
 }
 function update(){let r=pack.rows[index];id('approve').checked=r.ok;id('approve').disabled=id('preview').disabled=!r.name.trim()||!r.text.trim();id('kind').textContent=recorded(r)?'Marin • recorded':'Tablet speech';id('reviewNote').textContent=pack.rows.filter(r=>r.ok).length+' approved • Save to keep changes.';id('pick').options[index].textContent=(r.ok?'✓ ':'')+(index+1)+' · '+r.name+' — '+r.text.slice(0,45)}
-function edit(){panic();if(!pack.rows.length)newLine();else populate();id('editor').showModal()}
+function edit(){panic();index=Math.max(0,pack.rows.findIndex(recorded));if(!pack.rows.length)newLine();else populate();id('editor').showModal()}
 id('review').onclick=edit;
 id('pick').onchange=e=>{silence();index=e.target.selectedIndex;populate()};
 id('add').onclick=()=>{silence();newLine()};
