@@ -1,0 +1,226 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#110d22"><meta name="robots" content="noindex,nofollow"><title>Tina Tunes • DJ Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#39174f 0,transparent 45%),#0e0d1d;color:#fff7fc;font:600 16px system-ui,-apple-system,sans-serif;--pink:#ff8dc4;--mint:#6cf3d5;--dim:#c0bad4;--gold:#ffcc77;color-scheme:dark}#studio{max-width:1280px;margin:auto;padding:12px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}h1,h2,p{margin:0}h1{font:italic 1000 clamp(28px,3.9vw,48px)/1 Arial,sans-serif;color:var(--pink);letter-spacing:-2px;text-shadow:2px 3px #722470;white-space:nowrap}h2,.cap{font:800 .85rem system-ui;text-transform:uppercase;letter-spacing:.12em}h2{color:var(--mint)}small{font-size:13px;color:var(--dim)}.flex,header,footer,.line,label{display:flex;align-items:center;gap:9px}header,footer,.line{justify-content:space-between}header{margin-bottom:10px}.stamp{margin-left:auto;text-align:right;margin-right:8px}time{display:block;color:var(--gold);font:700 23px ui-monospace,monospace;letter-spacing:.03em}.brand{gap:12px}.mark{width:64px;height:60px}.brand .cap{letter-spacing:.38em;font-size:12px;color:#fed5e7;margin:5px 0 0 5px}
+button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;background:#35304f;border:1px solid #ffffff16;border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;touch-action:manipulation;text-decoration:none;font-weight:700;font-size:15px;user-select:none;-webkit-user-select:none}button:active,.lit,.btn:active{transform:translateY(2px);filter:brightness(1.22)}:disabled{opacity:.38;cursor:default}.hot,.on{background:var(--mint);color:#0d2221}.red{color:#290e19;background:#ff748e}.pink{color:#290f23;background:var(--pink)}.panel{background:linear-gradient(130deg,#241f39,#19182c);border:1px solid #42375a;border-radius:18px;padding:13px;box-shadow:0 6px 20px #06041230}.deck{display:grid;grid-template-columns:145px minmax(0,1fr) 158px;gap:12px;align-items:center;padding:10px 13px;margin-bottom:10px}.deck .stack{display:grid;gap:5px}.deck button,.deck .btn{min-height:38px;padding:6px;font-size:14px}.deck iframe{border:0;border-radius:11px;display:block;width:100%;height:84px}#music,#spotify{min-width:0}#empty{display:grid;place-content:center;min-height:82px;text-align:center;gap:5px}#empty strong{color:var(--gold)}#track{width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#music .flex{margin-top:5px}label{font-size:14px;color:var(--dim)}input[type=range]{width:0;flex:1;min-width:55px;accent-color:var(--mint);height:27px}input[type=checkbox]{width:21px;height:21px;accent-color:var(--mint)}.mix{display:grid;grid-template-columns:1fr 1.12fr;gap:10px;min-height:clamp(350px,60vh,610px)}.unit{display:flex;flex-direction:column;gap:9px;min-width:0}.row{display:flex;gap:7px}.row>*{min-width:0;flex:1;padding:6px;font-size:14px}.grid{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));flex:1}.grid button{min-width:0;font-size:16px;flex-direction:column;padding:6px;min-height:47px;line-height:1.18;box-shadow:0 3px 0 #090818;overflow-wrap:anywhere}#roasts button{background:#403157;color:#ffdaeb}#roasts .rand{background:#803d7c;color:white}#roasts small{font-size:11px}#pads button{color:#160e27;border:none;min-height:56px;background:linear-gradient(135deg,#ffe1a0,#ffa85b)}#pads button:nth-child(n+4){background:linear-gradient(135deg,#ffb1d8,#f675aa)}#pads button:nth-child(n+7){background:linear-gradient(135deg,#94faeb,#4bceb9)}#pads button:nth-child(n+10){background:#34294b;color:#e4c4ff;border:1px dashed #a27cba}#pads b{display:block;font:900 19px/1.25 ui-monospace,monospace}.mini{min-height:38px;font-size:14px;padding:5px 11px}footer{margin-top:10px;color:var(--dim);font-size:14px}#msg{flex:1}dialog{color:white;width:min(620px,96vw);max-height:94dvh;padding:20px;border-radius:20px;background:#201d34;border:1px solid #695887;overflow:auto}dialog::backdrop{background:#08061aca}dialog>*+*,details>*+*{margin-top:13px}dialog p{color:#dfdaef;line-height:1.45;font-weight:450}textarea,input[type=text]{border-radius:10px;border:1px solid #6d6081;background:#131225;padding:12px;width:100%;color:white}textarea{min-height:95px}dialog select{width:100%}summary{cursor:pointer;color:var(--gold);padding:6px}hr{border:0;border-top:1px solid #554766}#big{position:fixed;z-index:4;inset:18% 25%;border-radius:28px;pointer-events:none;display:grid;place-items:center;background:#130d2df5;color:var(--gold);font:bold 15vw system-ui;box-shadow:0 0 65px #fb49b958}#big:empty,[hidden]{display:none!important}
+@media(max-height:680px) and (min-width:781px){#studio{padding-block:6px}.unit{gap:6px;padding:9px}.deck{padding:6px 10px}.mark{height:44px;width:50px}header,.deck{margin-bottom:7px}.mix{min-height:0}.grid button{font-size:14px;min-height:44px}#pads button{min-height:48px}.row>*{min-height:39px}footer{margin-top:7px}h1{font-size:30px}}
+@media(max-width:780px){.mix{grid-template-columns:1fr}.deck{grid-template-columns:1fr 1fr}.deck .stack{grid-template-columns:1fr 1fr}#spotify,#music{grid-row:1;grid-column:1/-1}.mark{width:42px;height:42px}#pads{grid-template-columns:repeat(4,minmax(0,1fr))}.unit{gap:7px;padding:10px}header{flex-wrap:wrap}.stamp{margin:0}.grid button{font-size:14px}.brand .cap{font-size:10px}#studio{padding:9px}}
+@media(max-width:540px){.deck{display:flex;flex-direction:column;align-items:stretch}.deck .stack{display:flex}.deck .stack>*{flex:1}#pads{grid-template-columns:repeat(3,minmax(0,1fr))}footer{flex-wrap:wrap}.stamp small{display:none}time{font-size:17px}.row>*{font-size:13px}}
+</style></head><body>
+<div id=studio><header><div class="flex brand"><svg class=mark viewBox="0 0 76 64" aria-hidden=true><defs><linearGradient id=sun x2="0" y2="1"><stop stop-color="#ffe07b"/><stop offset=".84" stop-color="#fb529b"/></linearGradient></defs><circle cx="36" cy="32" r="30" fill="url(#sun)"/><path stroke="#261531" stroke-width="3" d="M4 31H69M4 39H69M4 47H69M4 55H69"/><path fill="#2e1844" stroke="#7affee" stroke-width="2.5" d="M1 57L25 25L38 44L51 32L74 57Z"/><path fill="none" stroke="#ff90dc" stroke-width="2" d="M18 56L26 43L32 49L46 14L51 36L58 29"/></svg><div><h1>Tina Tunes</h1><div class=cap>DJ Studio</div></div></div><div class=stamp><small id=date>Midnight countdown</small><time>00:00:00</time></div><button id=load>Load pack</button><button id=panic class=red>Stop DJ + FX</button></header>
+<div class="deck panel"><div class=stack><button id=stream>Spotify</button><label class=btn id=files>Music files<input type=file id=songs multiple accept="audio/*" hidden></label></div>
+<div id=spotify><div id=empty><strong>Ready for your set?</strong><small>Load your private pack or choose music files.</small></div><div id=embed></div></div>
+<div id=music hidden><select id=track aria-label="Track list"></select><div class=flex><button id=prev>Prev</button><button id=transport class=hot>Play</button><button id=next>Next</button><label style="flex:1">Music<input id=musicVol type=range value=65></label></div></div>
+<div class=stack><button id=review class=pink>Review roasts</button><button id=settings>Setup &amp; clips</button></div></div>
+<div class=mix>
+<div class="panel unit"><div class=line><h2>DJ booth</h2><small id=status>Manual mode</small></div>
+<div class=row><button class=hot id=auto>Start party</button><select id=pace aria-label="Roast interval"><option value=5>5–10 min</option><option value=12 selected>12–20 min</option><option value=20>20–30 min</option></select><button id=hush>Stop voice</button></div>
+<div class=row><button id=tina class=pink>Marin clip</button><button id=random>Random</button><button id=count>Midnight off</button></div>
+<div id=roasts class=grid></div><label>Voice<input type=range id=voice value=82><span>82%</span></label></div>
+<div class="panel unit"><div class=line><h2>Sound effects</h2><button class=mini id=stop>Stop FX</button></div><div id=pads class=grid></div><label>FX<input type=range id=fx value=38><span>38%</span></label></div></div>
+<footer><span id=msg role=status>Load your pack to review lines. Keep this screen awake for automatic cues.</span><button class=mini id=wake>Keep awake</button><button class=mini id=help>Help</button></footer></div>
+<div id=big></div>
+<input type=file id=pack hidden accept=".json,application/json,text/plain">
+<dialog id=config><div class=line><h2>Studio setup</h2><button class=close>Done</button></div>
+<div class=row><button id=import>Load pack</button><button id=save>Save edited pack</button></div>
+<p>Your drafts stay in this tab. Save an edited pack to keep approvals and edits after closing. Importing replaces the open set.</p>
+<label><input type=checkbox id=fallback>Allow approved lines with the tablet’s speech voice</label>
+<p id=who></p><label><input type=checkbox id=duck checked>Lower local music during announcements</label>
+<hr><h2>Spotify playlist</h2><input type=text id=playlist placeholder="Paste Spotify playlist link"><button id=use>Open in studio</button>
+<hr><h2>Custom samples</h2><p>These pads play immediately. Choose up to three short audio files you approve for the party. Reload them each session.</p><div id=custom></div>
+</dialog>
+<dialog id=editor><div class=line><h2>Private review</h2><button class=close>Done</button></div><p>Use headphones for previews. Editing clears approval. Recorded audio is available only for the original wording.</p>
+<select id=pick aria-label="Choose roast"></select><div class=line><small id=kind></small><button id=add>New line</button></div>
+<input type=text id=guest maxlength=22 placeholder="Guest or group"><textarea id=line maxlength=420 placeholder="Type a line"></textarea>
+<label><input type=checkbox id=approve>Approve this exact line for playback</label>
+<div class=row><button id=preview>Preview</button><button id=cut>Stop</button><button id=forward>Next line</button></div>
+<div class=row><button id=none>Clear approvals</button><button class=hot id=export>Save edited pack</button></div>
+<small id=reviewNote></small></dialog>
+<dialog id=guide><div class=line><h2>Going live</h2><button class=close>Done</button></div>
+<p>Connect the speaker to this tablet. Turn it sideways, plug in power and keep the studio visible. Start at low volume.</p>
+<p><b>Load pack</b> opens your private JSON file. Review and approve clips first. Enable tablet speech in Setup if you want unrecorded lines. Save an edited pack before leaving.</p>
+<p><b>Spotify</b> uses the embedded player. Check for full songs before the party. If playback is limited, choose music files on your tablet for continuous music. Spotify pauses for cues. Tap Play again if your browser blocks resume.</p>
+<p><b>Start party</b> schedules approved lines at random intervals. Each plays once per run. Manual buttons always work. Midnight is a separate switch for the next local New Year, with on-screen numbers and chimes. Keep the tab open and the screen unlocked.</p>
+<p><b>Stop DJ + FX</b> cancels all cues and leaves music alone. Marin is an AI voice. No microphone or laptop required.</p></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),el=t=>document.createElement(t),id=s=>$('#'+s),msg=s=>id('msg').textContent=s;
+const pads=[],samples=[],active=new Set(),slider=id('fx');
+let ctx,gain,noise,vol=38,vg,mg,pack={format:'tina1',tracks:'',rows:[]},spoken=null,epoch=0,run=false,used=new Set(),due=0,count=false,wake=null;
+const names=['Party horn','Air horn','Triple blast','Applause','Wolf whistle','Rimshot','Disco laser','Drum roll','Midnight bells','Sample 1','Sample 2','Sample 3'];
+function unlock(){
+ if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();vg=ctx.createGain();mg=ctx.createGain();let limiter=ctx.createDynamicsCompressor();limiter.connect(ctx.destination);[gain,vg,mg].forEach(g=>g.connect(limiter));gain.gain.value=vol/100;vg.gain.value=+id('voice').value/100;noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;level()}
+ return ctx.resume()
+}
+
+function tone(at,dur,hz,end,type,amp){
+ let n=type==='noise',o=n?ctx.createBufferSource():ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+at;
+ if(n){o.buffer=noise;let f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=hz;f.Q.value=.75;o.connect(f);f.connect(g)}
+ else{o.type=type;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);o.connect(g)}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.006);g.gain.setValueAtTime(amp,t+dur*(n?.08:.68));g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(gain);active.add(o);o.onended=()=>{active.delete(o);release()};o.start(t,n?Math.random()*.6:0);o.stop(t+dur+.01)
+}
+function play(cmd){
+ if(cmd==='stop'){for(let o of active)try{o.stop()}catch{}active.clear();return}
+ if(cmd[0]==='v'){vol=+cmd.slice(1);slider.value=vol;$('#pct').textContent=vol+'%';if(gain)gain.gain.setTargetAtTime(vol/100,ctx.currentTime,.012);return}
+ let i=+cmd.slice(1);if(active.size>350)return;
+ flash(i);
+ const sine=(a,d,f,e,v)=>tone(a,d,f,e,'sine',v),hit=(a,d,f,v)=>tone(a,d,f,f,'noise',v);
+ function horn(a,d){[311,392,466].forEach(f=>tone(a,d,f*1.025,f,'sawtooth',.16))}
+ switch(i){
+ case 0:for(let j=0;j<2;j++){tone(0,.16,390+j*4,850+j*9,'sawtooth',.14);tone(.15,.62,850+j*9,475+j*6,'sawtooth',.14)}hit(0,.9,3400,.16);break;
+ case 1:horn(0,1.2);break;
+ case 2:horn(0,.22);horn(.28,.22);horn(.56,.87);break;
+ case 3:for(let k=0;k<155;k++)hit(Math.random()*2,.05+Math.random()*.08,850+Math.random()*2300,.13);break;
+ case 4:sine(0,.29,850,1810,.23);sine(.42,.19,1000,1650,.23);sine(.60,.52,1650,660,.23);break;
+ case 5:[0,.19].forEach(a=>{hit(a,.13,2100,.55);sine(a,.11,240,140,.32)});hit(.43,1.25,7200,.65);sine(.43,.24,130,49,.5);break;
+ case 6:for(let j=0;j<4;j++)tone(.14*j,.32,1800,85,'triangle',.42/(j+1));break;
+ case 7:for(let j=0;j<28;j++){hit(j*.061,.095,1700,.12+j*.013);sine(j*.061,.055,195,154,.11)}hit(1.72,.91,6100,.56);break;
+ case 8:[523,659,784,1046].forEach((f,j)=>[1,2.01,3.98].forEach(h=>sine(j*.21,1.3/h,f*h,f*h,.16/h)));break;
+ default:if(samples[i-9]){let o=ctx.createBufferSource();o.buffer=samples[i-9];o.connect(gain);active.add(o);o.onended=()=>{active.delete(o);release()};o.start()}
+ }}
+function flash(i){let p=pads[i];p.classList.add('lit');setTimeout(()=>p.classList.remove('lit'),190)}
+
+let tracks=[],local=false,player=null,musicNode,slot=0,controller=null,streaming=false,restore=false,waiting=[],pauseTimer,blocked=false,loadVersion=0;
+const audio=new Audio();audio.preload='auto';
+function level(){if(mg)mg.gain.setTargetAtTime(+id('musicVol').value/100*(spoken&&id('duck').checked?.22:1),ctx.currentTime,.04)}
+function release(){level();if(!spoken&&!active.size&&!waiting.length&&restore&&controller&&!local){restore=false;controller.resume();msg('If Spotify stays paused, tap Play in the player.')}}
+function cue(fn){
+ unlock().catch(()=>msg('Tap again to enable sound.'));
+ if(local||!controller||(!streaming&&!waiting.length)){fn();return}
+ waiting.push(fn);if(waiting.length>1)return;
+ controller.pause();clearTimeout(pauseTimer);pauseTimer=setTimeout(()=>{if(waiting.length){waiting=[];restore=false;msg('Pause Spotify manually, then tap again.')}},2000)
+}
+function clearWait(){clearTimeout(pauseTimer);waiting=[]}
+function playback(e){
+ streaming=!e.data.isPaused;
+ if(streaming&&local){controller.pause();return}
+ if(!streaming&&waiting.length){clearTimeout(pauseTimer);restore=true;let todo=waiting;waiting=[];todo.forEach(f=>f())}
+ else if(streaming&&(spoken||active.size)){controller.pause()}
+}
+function showLocal(v){local=v;id('music').hidden=!v;id('spotify').hidden=v;id('stream').classList.toggle('on',!v);id('files').classList.toggle('on',v)}
+function openPlaylist(){
+ if(!pack.tracks){id('config').showModal();return}
+ audio.pause();showLocal(false);restore=false;clearWait();
+ let token=++loadVersion;controller?.destroy?.();controller=null;streaming=false;
+ id('empty').hidden=true;const root=el('div');id('embed').replaceChildren(root);
+ function init(api){if(token!==loadVersion)return;
+ api.createController(root,{uri:'spotify:playlist:'+pack.tracks,width:'100%',height:82},c=>{if(token!==loadVersion){c.destroy?.();return}controller=c;c.addListener('playback_update',playback)})}
+ if(window.spApi)init(window.spApi);else{
+ window.onSpotifyIframeApiReady=a=>{window.spApi=a;init(a)};
+ if(!id('spotifyScript')){let script=el('script');script.src='https://open.spotify.com/embed/iframe-api/v1';script.id='spotifyScript';script.onerror=()=>{script.remove();msg('Spotify unavailable. Check internet or choose Music files.')};document.body.append(script)}
+ }
+}
+function pickTrack(n){
+ if(!tracks.length)return;
+ slot=(n+tracks.length)%tracks.length;id('track').selectedIndex=slot;audio.pause();if(player)URL.revokeObjectURL(player);
+ player=URL.createObjectURL(tracks[slot]);audio.src=player;startMusic()
+}
+function startMusic(){unlock();if(!musicNode){musicNode=ctx.createMediaElementSource(audio);musicNode.connect(mg)}audio.play().catch(()=>msg('Tap Play or choose another unprotected audio file.'))}
+id('songs').onchange=e=>{if(!e.target.files.length)return;unlock();restore=false;clearWait();controller?.pause();showLocal(true);tracks=Array.from(e.target.files);id('track').replaceChildren(...tracks.map((f,i)=>new Option(f.name,i)));pickTrack(0)};
+id('track').onchange=e=>pickTrack(e.target.selectedIndex);
+id('transport').onclick=()=>audio.paused?startMusic():audio.pause();
+id('next').onclick=audio.onended=()=>pickTrack(slot+1);id('prev').onclick=()=>pickTrack(slot-1);
+audio.onplay=()=>id('transport').textContent='Pause';audio.onpause=()=>id('transport').textContent='Play';
+id('musicVol').oninput=id('duck').onchange=level;
+id('stream').onclick=()=>{if(!pack.tracks)id('config').showModal();else if(controller){audio.pause();showLocal(false)}else openPlaylist()};
+id('use').onclick=()=>{let m=id('playlist').value.trim().match(/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)?([A-Za-z0-9]{22})(?:\?.*)?$/);if(!m)return alert('Enter a Spotify playlist link.');pack.tracks=m[1];id('config').close();openPlaylist()};
+function stopFX(){play('stop');release()}
+function finish(t){if(t!==epoch)return;spoken=null;release();render()}
+function silence(){epoch++;if(spoken?.stop)try{spoken.stop()}catch{}if(spoken?.speech)window.speechSynthesis?.cancel();spoken=null;release();render()}
+const recorded=r=>!!r.wav&&r.text===r.take&&r.name===r.owner;
+const eligible=r=>r.ok&&r.name.trim()&&r.text.trim()&&(recorded(r)||(id('fallback').checked&&'speechSynthesis' in window))&&!excluded.has(r.name);
+let excluded=new Set(),buffers=new WeakMap();
+async function speak(r,preview=false){
+ if(spoken||(!preview&&!eligible(r)))return;
+ let t=++epoch;spoken={};level();render();let label=preview?'reviewNote':'msg';
+ id(label).textContent=(recorded(r)?'Marin':'Tablet voice')+' • '+r.name;
+ try{if(recorded(r)){
+ let sound=buffers.get(r);
+ if(!sound){sound=await ctx.decodeAudioData(Uint8Array.from(atob(r.wav),c=>c.charCodeAt(0)).buffer);buffers.set(r,sound)}
+ if(t!==epoch)return;
+ let src=ctx.createBufferSource();src.buffer=sound;src.connect(vg);src.onended=()=>finish(t);spoken=src;src.start()
+ }else{
+ if(!window.speechSynthesis)throw Error();
+ let u=new SpeechSynthesisUtterance(r.text);u.lang='en-US';u.volume=+id('voice').value/100;u.onend=u.onerror=()=>finish(t);spoken={speech:true};speechSynthesis.speak(u)
+ }
+ if(!preview)used.add(r);
+ setTimeout(()=>{if(epoch===t&&spoken)silence()},45000)
+ }catch{finish(t);id(label).textContent='Playback unavailable. Check audio and try a recorded clip.'}
+}
+function roast(r){if(spoken||waiting.length||!r)return;cue(()=>speak(r));if(run)plan()}
+const choose=a=>a[Math.floor(Math.random()*a.length)];
+function render(){
+ let a=pack.rows.filter(eligible),rec=a.find(recorded);
+ id('tina').disabled=!rec||!!spoken;id('tina').onclick=()=>roast(rec);id('random').disabled=!a.length||!!spoken;
+ id('random').textContent='Random • '+a.length;
+ id('roasts').replaceChildren();
+ let people=[...new Set(pack.rows.map(r=>r.name))];
+ for(let name of people){
+ let b=el('button'),group=a.filter(r=>r.name===name);b.textContent=name||'Unnamed';b.disabled=!group.length||!!spoken;b.onclick=()=>roast(choose(group));id('roasts').append(b)}
+ let b=el('button');b.textContent=people.length?'Edit set':'Add line';b.className='rand';b.onclick=edit;id('roasts').append(b);
+ id('auto').textContent=run?'End party':'Start party';id('count').textContent=count?'Midnight on':'Midnight off';id('count').classList.toggle('on',count);clock()
+}
+id('random').onclick=()=>roast(choose(pack.rows.filter(eligible)));
+id('fallback').onchange=render;
+function panic(){run=false;count=false;clearWait();silence();stopFX();id('big').textContent='';render();msg('DJ and effects stopped.')}
+id('panic').onclick=panic;id('hush').onclick=()=>{clearWait();silence();if(run)plan()};
+id('stop').onclick=()=>{clearWait();stopFX()};
+slider.oninput=()=>{vol=+slider.value;slider.nextElementSibling.textContent=vol+'%';if(ctx)gain.gain.value=vol/100};
+id('voice').oninput=e=>{e.target.nextElementSibling.textContent=e.target.value+'%';if(vg)vg.gain.value=e.target.value/100};
+names.forEach((s,i)=>{let b=el('button');b.innerHTML='<b>'+['♪','◖))','III','✦','↗↘','♫','ϟ','•••','♢','01','02','03'][i]+'</b>'+s;b.disabled=i>=9;b.onclick=()=>cue(()=>play('p'+i));pads.push(b);id('pads').append(b)});
+for(let i=0;i<3;i++){let f=el('input'),l=el('label');l.textContent='Pad '+(i+1);f.type='file';f.accept='audio/*';f.style.maxWidth='70%';l.append(f);id('custom').append(l);
+ f.onchange=async()=>{let file=f.files[0];if(!file)return;unlock();try{if(file.size>12000000)throw Error();let b=await ctx.decodeAudioData(await file.arrayBuffer());if(b.duration>30)throw Error();samples[i]=b;pads[i+9].disabled=false;pads[i+9].textContent=file.name.replace(/\.[^.]*$/,'').slice(0,20)}catch{alert('Choose an audio clip up to 30 seconds and 12 MB.')}}}
+function plan(){let m=+id('pace').value;due=Date.now()+60000*(m+Math.random()*({5:5,12:8,20:10}[m]))}
+id('pace').onchange=plan;
+let midnight=new Date(new Date().getFullYear()+1,0,1).getTime(),lastSec=11;
+function clock(){
+ let n=Math.max(0,Math.ceil((midnight-Date.now())/1000));
+ $('time').textContent=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>(''+x).padStart(2,'0')).join(':');
+ id('date').textContent='New Year '+new Date(midnight).getFullYear();
+ let pool=pack.rows.filter(r=>eligible(r)&&!used.has(r));
+ id('status').textContent=spoken?'On air':!run?'Manual mode':!pool.length?'Set complete':'Next in '+Math.max(0,Math.ceil((due-Date.now())/60000))+' min';
+ if(document.hidden||$('dialog[open]'))return;
+ if(count&&n<=10&&n<lastSec){lastSec=n;id('big').textContent=n||'NYE!';if(n){cue(()=>tone(0,.18,880,880,'sine',.24))}else{count=false;cue(()=>play('p8'));setTimeout(()=>id('big').textContent='',2300);id('count').textContent='Midnight off';id('count').classList.remove('on')}}
+ if(run&&Date.now()>=due&&pool.length&&!spoken&&!waiting.length&&(!count||n>40)){plan();roast(choose(pool))}
+}
+id('auto').onclick=()=>{unlock();run=!run;if(run){used.clear();plan();keep();msg('Automatic lines play once each. Midnight has its own switch.')}else{silence();clearWait()}render()};
+id('count').onclick=()=>{unlock();count=!count;if(count)keep();else id('big').textContent='';render()};
+async function keep(){try{if(!wake){wake=await navigator.wakeLock.request('screen');id('wake').textContent='Awake ✓';wake.onrelease=()=>{wake=null;id('wake').textContent='Keep awake'}}}catch{msg('Keep this screen unlocked manually for timed cues.')}}
+id('wake').onclick=()=>wake?wake.release():keep();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearWait();if(run)plan()}else{if(run||count)keep();if(run)plan()}});
+
+let index=0;
+function readPack(p){
+ if(p.format!=='tina1'||!Array.isArray(p.rows)||p.rows.length>100||!p.rows.every(r=>typeof r.name==='string'&&typeof r.text==='string'&&r.name.length<=22&&r.text.length<=420&&(!r.wav||typeof r.wav==='string')))throw Error();
+ if(!/^[a-zA-Z0-9]{22}$/.test(p.tracks))p.tracks='';
+ for(let r of p.rows){r.owner=r.owner??r.name;r.ok=!!(r.ok===true&&r.approvedText===r.text&&r.approvedName===r.name)}
+ return p
+}
+id('load').onclick=id('import').onclick=()=>{id('pack').value='';id('pack').click()};
+id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
+ try{if(file.size>15000000)throw Error();let p=readPack(JSON.parse(await file.text()));panic();pack=p;used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist()}
+ catch{msg('Choose a valid Tina Tunes JSON pack.');alert('Could not load this pack. Choose the private JSON file.')}}
+function save(){
+ let a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));a.download='Tina-Tunes-Edited.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+id('save').onclick=id('export').onclick=save;
+function newLine(){if(pack.rows.length>=100)return;index=pack.rows.push({name:'',text:'',ok:false})-1;populate()}
+function populate(){
+ let r=pack.rows[index];id('pick').replaceChildren(...pack.rows.map((x,i)=>new Option((x.ok?'✓ ':'')+(i+1)+' · '+x.name+' — '+x.text.slice(0,45),i)));
+ id('pick').selectedIndex=index;id('line').value=r.text;id('guest').value=r.name;update()
+}
+function update(){let r=pack.rows[index];id('approve').checked=r.ok;id('approve').disabled=id('preview').disabled=!r.name.trim()||!r.text.trim();id('kind').textContent=recorded(r)?'Marin • recorded':'Tablet speech';id('reviewNote').textContent=pack.rows.filter(r=>r.ok).length+' approved • Save to keep changes.';id('pick').options[index].textContent=(r.ok?'✓ ':'')+(index+1)+' · '+r.name+' — '+r.text.slice(0,45)}
+function edit(){panic();if(!pack.rows.length)newLine();else populate();id('editor').showModal()}
+id('review').onclick=edit;
+id('pick').onchange=e=>{silence();index=e.target.selectedIndex;populate()};
+id('add').onclick=()=>{silence();newLine()};
+id('forward').onclick=()=>{silence();index=(index+1)%pack.rows.length;populate()};
+id('line').oninput=id('guest').oninput=()=>{clearWait();silence();let r=pack.rows[index];r.text=id('line').value;r.name=id('guest').value;r.ok=false;delete r.approvedText;delete r.approvedName;update()};
+id('approve').onchange=e=>{let r=pack.rows[index];r.ok=e.target.checked;r.approvedText=r.text;r.approvedName=r.name;update()};
+id('none').onclick=()=>{if(confirm('Clear approvals for this entire set?')){pack.rows.forEach(r=>r.ok=false);populate()}};
+id('preview').onclick=()=>{clearWait();silence();let r=pack.rows[index];cue(()=>speak(r,true))};
+id('cut').onclick=()=>{clearWait();silence()};
+id('editor').onclose=()=>{clearWait();silence();msg('Review closed. '+pack.rows.filter(eligible).length+' playable.');render()};
+id('settings').onclick=()=>{id('who').replaceChildren();for(let n of new Set(pack.rows.map(r=>r.name))){let b=el('button');b.className='mini';function paint(){b.textContent=n+(excluded.has(n)?' • muted':' • on');b.classList.toggle('on',!excluded.has(n))}paint();b.onclick=()=>{if(excluded.has(n))excluded.delete(n);else excluded.add(n);pack.rows.filter(r=>r.name===n).forEach(r=>r.skip=excluded.has(n));paint();render()};id('who').append(b,' ')}id('config').showModal()};
+id('help').onclick=()=>id('guide').showModal();document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+render();setInterval(clock,250);
+</script></body></html>
