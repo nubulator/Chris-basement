@@ -58,6 +58,7 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <script>
 'use strict';
 const $=s=>document.querySelector(s),el=t=>document.createElement(t),id=s=>$('#'+s),msg=s=>id('msg').textContent=s;
+let privateFx=null;
 const pads=[],samples=[],active=new Set(),slider=id('fx');
 let ctx,gain,vol=38,vg,mg,pack={format:'tina1',tracks:'',rows:[]},spoken=null,epoch=0,run=false,used=new Set(),due=0,count=false,wake=null;
 const names=['Party horn','Air horn','Triple blast','Applause','Whistling','Laughter','Crowd cheer','Drum roll','Midnight bell','Sample 1','Sample 2','Sample 3'];
@@ -78,7 +79,8 @@ async function play(cmd){
  function done(){if(active.delete(job))release()}
  active.add(job);
  try{
-  const buf=i>=9?samples[i-9]:await recording(k);
+  const override=i===6&&privateFx;
+  const buf=override||(i>=9?samples[i-9]:await recording(k));
   if(!active.has(job))return;
   if(!tick)flash(i);
   const start=ctx.currentTime+.008,offset=i===5?.25:0;
@@ -88,7 +90,7 @@ async function play(cmd){
    const n=ctx.createBufferSource(),env=ctx.createGain(),g=env.gain,t=start+delay,d=Math.min(length,buf.duration-offset);
    n.buffer=buf;n.connect(env);env.connect(gain);nodes.push(n);
    g.setValueAtTime(0,t);g.linearRampToValueAtTime(amp,t+Math.min(.004,d/4));
-   g.setValueAtTime(amp,t+d-Math.min(i===6?.42:.12,d*.22));g.linearRampToValueAtTime(0,t+d);
+   g.setValueAtTime(amp,t+d-Math.min(override?.055:i===6?.42:.12,d*.22));g.linearRampToValueAtTime(0,t+d);
    if(j===seq.length-1)n.onended=done;
    n.start(t,offset,d)
   })
@@ -297,7 +299,10 @@ function readPack(p){
 }
 id('load').onclick=id('import').onclick=()=>{unlock().catch(()=>{});id('pack').value='';id('pack').click()};
 id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
- try{if(file.size>25000000)throw Error();let p=readPack(JSON.parse(await file.text()));panic();pack=p;used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist();if(p.midnight27&&Date.now()<midnight)arm27()}
+ try{if(file.size>25000000)throw Error();let p=readPack(JSON.parse(await file.text()));let sound=null;
+ if(p.pad7){sound=await ctx.decodeAudioData(Uint8Array.from(atob(p.pad7.audio),c=>c.charCodeAt(0)).buffer);if(sound.duration>5)throw Error()}
+ panic();pack=p;privateFx=sound;
+ const icon=el('b');icon.textContent='★';pads[6].replaceChildren(icon,privateFx?String(p.pad7.label).slice(0,16):names[6]);used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist();if(p.midnight27&&Date.now()<midnight)arm27()}
  catch{msg('Choose a valid Tina Tunes JSON pack.');alert('Could not load this pack. Choose the private JSON file.')}}
 function save(){
  let a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));a.download='Tina-Tunes-Edited.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
