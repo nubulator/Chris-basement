@@ -104,8 +104,26 @@ async function play(cmd){
 }
 function flash(i){let p=pads[i];p.classList.add('lit');setTimeout(()=>p.classList.remove('lit'),190)}
 
-let tracks=[],local=false,player=null,musicNode,slot=0,controller=null,streaming=false,restore=false,waiting=[],pauseTimer,blocked=false,loadVersion=0;
-const audio=new Audio();audio.preload='auto';
+let tracks=[],local=false,slot=0,controller=null,streaming=false,restore=false,waiting=[],pauseTimer,blocked=false,loadVersion=0;
+let source=null,prepared=null,offset=0,started=0,serial=0,pendingMusic=false;
+function showTime(){
+ const n=Math.floor(offset+(source?Math.max(0,ctx.currentTime-started):0));
+ id('elapsed').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+}
+function pauseMusic(reset=false){
+ ++serial;pendingMusic=false;
+ if(source){offset+=Math.max(0,ctx.currentTime-started);source.onended=null;source.stop();source.disconnect();source=null}
+ if(reset){offset=0;prepared=null}
+ id('transport').textContent='Play';showTime()
+}
+function prepareMusic(){
+ const f=tracks[slot];
+ if(!prepared||prepared.file!==f){
+  const ready=f.arrayBuffer().then(data=>ctx.decodeAudioData(data));
+  prepared={file:f,ready};ready.catch(()=>{})
+ }
+ return prepared.ready
+}
 function level(){if(mg)mg.gain.setTargetAtTime(+id('musicVol').value/100*(spoken&&id('duck').checked?.22:1),ctx.currentTime,.04)}
 let intro=false,session=0,nextAccent=0,lastAccent=-1;
 const mode=()=>id('mode').value;
@@ -174,7 +192,7 @@ function playback(e){watch27(e.data);progress(e.data);
 function showLocal(v){resetProgress();local=v;id('stream').textContent=v?'Spotify':'Play Spotify';id('music').hidden=!v;id('spotify').hidden=v;id('stream').classList.toggle('on',!v);id('files').classList.toggle('on',v)}
 function openPlaylist(){
  if(!pack.tracks){id('config').showModal();return}
- audio.pause();showLocal(false);restore=false;clearWait();
+ pauseMusic();showLocal(false);restore=false;clearWait();
  resetProgress();let token=++loadVersion;controller?.destroy?.();controller=null;streaming=false;
  id('empty').hidden=true;id('stream').textContent='Spotify…';const root=el('div');id('embed').replaceChildren(root);
  function init(api){if(token!==loadVersion)return;
@@ -208,13 +226,29 @@ function listTracks(){
  id('mode27').textContent=files27.every(Boolean)&&files27.length>=2?'Both songs ready locally':'Local mix resumes after the welcome unless both finale files are selected.'
 }
 function pickTrack(n,playNow=true){
- if(!tracks.length)return;
- slot=(n+tracks.length)%tracks.length;id('track').selectedIndex=slot;audio.pause();if(player)URL.revokeObjectURL(player);
- player=URL.createObjectURL(tracks[slot]);audio.src=player;if(playNow)startMusic();else{audio.load();id('transport').textContent='Play'}
+ if(!tracks.length||live27)return;
+ pauseMusic(true);
+ slot=(n+tracks.length)%tracks.length;id('track').selectedIndex=slot;
+ if(playNow&&!intro)startMusic()
 }
-function startMusic(){unlock();if(!musicNode){musicNode=ctx.createMediaElementSource(audio);musicNode.connect(mg)}audio.play().catch(()=>msg('Tap Play or choose another unprotected audio file.'))}
-audio.ontimeupdate=()=>{const n=Math.floor(audio.currentTime||0);id('elapsed').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
-audio.onerror=()=>{if(local)msg('Could not read this song. Tap Next to continue.')};
+async function startMusic(){
+ if(!local||!tracks.length||source||pendingMusic||intro||live27)return;
+ const key=++serial;
+ pendingMusic=true;id('transport').textContent='Cancel';
+ try{
+  const [,buf]=await Promise.all([unlock(),prepareMusic()]);
+  if(key!==serial||!local||intro||live27)return;
+  if(ctx.state!=='running')throw Error();
+  const node=ctx.createBufferSource();node.buffer=buf;node.connect(mg);
+  if(offset>=buf.duration)offset=0;
+  node.onended=()=>{if(key!==serial||source!==node)return;node.disconnect();source=null;pickTrack(slot+1)};
+  level();started=ctx.currentTime;node.start(0,offset);source=node;pendingMusic=false;
+  id('transport').textContent='Pause';showTime();msg('Playing • '+tracks[slot].name.replace(/\.mp3$/i,''))
+ }catch{
+  if(key!==serial)return;
+  pauseMusic(true);msg('Music could not start. Tap Play to retry or Next for another song.')
+ }
+}
 id('songs').onchange=e=>{if(!e.target.files.length)return;if(intro)endSession();unlock();restore=false;clearWait();controller?.pause();showLocal(true);tracks=Array.from(e.target.files);id('track').replaceChildren(...tracks.map((f,i)=>new Option(f.name,i)));pickTrack(0)};
 id('moreMusic').onchange=e=>{
  const more=Array.from(e.target.files);if(!more.length)return;
@@ -223,11 +257,11 @@ id('moreMusic').onchange=e=>{
  e.target.value='';id('config').close();msg(tracks.length+' songs in the local queue.')
 };
 id('track').onchange=e=>pickTrack(e.target.selectedIndex);
-id('transport').onclick=()=>audio.paused?startMusic():audio.pause();
-id('next').onclick=audio.onended=()=>pickTrack(slot+1);id('prev').onclick=()=>pickTrack(slot-1);
-audio.onplay=()=>id('transport').textContent='Pause';audio.onpause=()=>id('transport').textContent='Play';
+id('transport').onclick=()=>{if(!intro)(source||pendingMusic)?pauseMusic():startMusic()};
+id('next').onclick=()=>pickTrack(slot+1);id('prev').onclick=()=>pickTrack(slot-1);
+
 id('musicVol').oninput=id('duck').onchange=level;
-id('stream').onclick=()=>{if(intro)return;if(stalledAt&&controller&&!local){controller.resume();msg('Waiting for Spotify to advance…');return}if(!pack.tracks)id('config').showModal();else if(controller){audio.pause();if(local)showLocal(false);if(spoken||active.size){msg('Stop DJ + FX before starting Spotify.');return}restore=false;controller.togglePlay()}else openPlaylist()};
+id('stream').onclick=()=>{if(intro)return;if(stalledAt&&controller&&!local){controller.resume();msg('Waiting for Spotify to advance…');return}if(!pack.tracks)id('config').showModal();else if(controller){pauseMusic();if(local)showLocal(false);if(spoken||active.size){msg('Stop DJ + FX before starting Spotify.');return}restore=false;controller.togglePlay()}else openPlaylist()};
 id('use').onclick=()=>{let m=id('playlist').value.trim().match(/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)?([A-Za-z0-9]{22})(?:\?.*)?$/);if(!m)return alert('Enter a Spotify playlist link.');pack.tracks=m[1];id('config').close();openPlaylist()};
 function stopFX(){play('stop');release()}
 function finish(t,after){if(t!==epoch)return;spoken=null;after?.();release();render()}
@@ -282,7 +316,7 @@ function render(){
 }
 id('random').onclick=()=>roast(choose(pack.rows.filter(eligible)));
 id('fallback').onchange=render;
-function panic(){resetProgress();reset27();run=false;count=false;clearWait();silence();stopFX();id('big').textContent='';render();msg('DJ and effects stopped.')}
+function panic(){if(pendingMusic)pauseMusic(true);resetProgress();reset27();run=false;count=false;clearWait();silence();stopFX();id('big').textContent='';render();msg('DJ and effects stopped.')}
 id('panic').onclick=panic;id('hush').onclick=()=>{if(intro){endSession();return}clearWait();silence();if(run)plan()};
 id('stop').onclick=()=>{if(!intro)clearWait();stopFX()};
 slider.oninput=()=>{vol=+slider.value;slider.nextElementSibling.textContent=vol+'%';if(ctx)gain.gain.value=vol/100};
@@ -317,7 +351,7 @@ function watch27(s){
 id('next27').onclick=()=>spot27(1);
 id('back27').onclick=()=>{reset27();openPlaylist();render()};
 function begin27(){resetProgress();
- live27=true;restore=false;clearWait();run=false;audio.pause();controller?.pause();silence();stopFX();
+ live27=true;restore=false;clearWait();run=false;pauseMusic();controller?.pause();silence();stopFX();
  document.querySelectorAll('dialog[open]').forEach(x=>x.close());
  const zero=ctx.currentTime+(target27-Date.now())/1000;
  function fire(b,at,out,amp,limit=b.duration){
@@ -379,16 +413,18 @@ id('off27').onclick=()=>{id('mid27').close();reset27();render();msg('Midnight of
 });
 
 function clock(){
+ if(local&&source)showTime();
  let n=Math.max(0,Math.ceil(((target27||midnight)-Date.now())/1000));
  $('time').textContent=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>(''+x).padStart(2,'0')).join(':');
  id('date').textContent=test27?'Rehearsal':'2027 • Eastern';
  let pool=pack.rows.filter(r=>eligible(r)&&!used.has(r));
- id('status').textContent=spoken?'On air':intro?'Opening':!run?(mode()==='manual'?'Manual mode':'Ready'):stalledAt?'Spotify stalled':!pool.length?'Set complete':'Next in '+Math.max(0,Math.ceil((due-Date.now())/60000))+' min';
+ id('status').textContent=spoken?'On air':intro?'Opening':run&&local&&!source&&mode()==='full'?(pendingMusic?'Loading music':'Music paused'):!run?(mode()==='manual'?'Manual mode':'Ready'):stalledAt?'Spotify stalled':!pool.length?'Set complete':'Next in '+Math.max(0,Math.ceil((due-Date.now())/60000))+' min';
  tick27();if(document.hidden||$('dialog[open]')||live27)return;
  if((!count||n>40)&&checkStream())return;
- if(run&&!intro&&!active.size&&Date.now()>=due&&pool.length&&!spoken&&!waiting.length&&(!count||n>40)){plan();const r=choose(pool),ticket=session;cue(()=>{if(run&&ticket===session)speak(r,false,()=>accent(r))})}
+ if(run&&!(local&&mode()==='full'&&!source)&&!intro&&!active.size&&Date.now()>=due&&pool.length&&!spoken&&!waiting.length&&(!count||n>40)){plan();const r=choose(pool),ticket=session;cue(()=>{if(run&&ticket===session)speak(r,false,()=>accent(r))})}
 }
 function endSession(){
+ if(pendingMusic)pauseMusic(true);
  resetProgress();
  session++;run=intro=false;clearWait();stopFX();silence();render()
 }
@@ -407,7 +443,7 @@ id('auto').onclick=()=>{
  unlock();if(full&&!local&&!controller)openPlaylist();
  resetProgress();session++;run=true;used.clear();plan();keep();nextAccent=1+Math.floor(Math.random()*2);lastAccent=0;
  if(full){
-  intro=true;if(local){audio.pause();if(player)audio.currentTime=0}
+  intro=true;if(local){pauseMusic(true);prepareMusic()}
   cue(()=>speak(opening,false,()=>{if(id('accents').checked)play('p0')},true))
  }else msg('Co-DJ • start your music whenever you’re ready.');
  render()
@@ -440,7 +476,7 @@ id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
  const b=await ctx.decodeAudioData(Uint8Array.from(atob(fx.audio),c=>c.charCodeAt(0)).buffer);
  if(b.duration>10)throw Error();nextSwaps[i]=b
  }
- if(bundle){restore=false;controller?.pause();loadVersion++;controller?.destroy?.();controller=null;streaming=false;audio.pause()}
+ if(bundle){restore=false;controller?.pause();loadVersion++;controller?.destroy?.();controller=null;streaming=false;pauseMusic()}
  panic();pack=p;
  if(bundle){tracks=bundle.entries;slot=0;showLocal(true);listTracks();pickTrack(0,false)}privateFx=sound;swaps=nextSwaps;
  for(const i of [1,4,5]){
