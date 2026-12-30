@@ -12,7 +12,7 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 @media(max-width:500px){#pads{gap:5px}#pads button{font-size:12px;min-height:67px}}
 </style></head><body>
 <div id=studio><header><div class="flex brand"><svg class=mark viewBox="0 0 76 64" aria-hidden=true><defs><linearGradient id=sun x2="0" y2="1"><stop stop-color="#ffe07b"/><stop offset=".84" stop-color="#fb529b"/></linearGradient></defs><circle cx="36" cy="32" r="30" fill="url(#sun)"/><path stroke="#261531" stroke-width="3" d="M4 31H69M4 39H69M4 47H69M4 55H69"/><path fill="#2e1844" stroke="#7affee" stroke-width="2.5" d="M1 57L25 25L38 44L51 32L74 57Z"/><path fill="none" stroke="#ff90dc" stroke-width="2" d="M18 56L26 43L32 49L46 14L51 36L58 29"/></svg><div><h1>Tina Tunes</h1><div class=cap>DJ Studio</div></div></div><div class=stamp><small id=date>Midnight countdown</small><time>00:00:00</time></div><button id=load>Load pack</button><button id=panic class=red>Stop DJ + FX</button></header>
-<div class="deck panel"><div class=stack><button id=stream>Spotify</button><label class=btn id=files>Music files<input type=file id=songs multiple accept="audio/*" hidden></label></div>
+<div class="deck panel"><div class=stack><button id=stream>Spotify</button><button id=files>Music files</button><input type=file id=songs multiple accept="audio/*" hidden></div>
 <div id=spotify><div id=empty><strong>Ready for your set?</strong><small>Load your private pack or choose music files.</small></div><div id=embed></div></div>
 <div id=music hidden><select id=track aria-label="Track list"></select><div class=flex><small id=elapsed>0:00</small><button id=prev>Prev</button><button id=transport class=hot>Play</button><button id=next>Next</button><label style="flex:1">Music<input id=musicVol type=range value=65></label></div></div>
 <div class=stack><button id=review class=pink>Review roasts</button><button id=settings>Setup &amp; clips</button></div></div>
@@ -57,7 +57,7 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <p>Connect the speaker to this tablet. Turn it sideways, plug in power and keep the studio visible. Start at low volume.</p>
 <p><b>Load pack</b> opens your private JSON file. Review and approve clips first. Enable tablet speech in Setup if you want unrecorded lines. Save an edited pack before leaving.</p>
 <p><b>Spotify</b> uses the embedded player. Check for full songs before the party. If playback is limited, choose music files on your tablet for continuous music. Spotify pauses for cues. Tap Play again if your browser blocks resume.</p>
-<p><b>Local party</b> • Load the original party ZIP directly. Start party begins at the selected track. Music files replaces the queue. Setup &amp; clips can add songs for this session. Save edited pack exports voice and pad settings only.</p><p><b>Full Auto</b> plays your approved Marin opening, a party horn with Auto FX, then starts your selected music. Tap Play if Spotify needs a hand. <b>Co-DJ</b> leaves starting the music to you. Both modes schedule approved lines once each and can add occasional recorded effects after upbeat breaks. <b>Manual</b> leaves all cues to you. Changing modes or ending the party stops automatic cues and leaves the midnight switch alone. Manual buttons always work. Tap Midnight to arm the Eastern countdown or rehearse. Keep this tab visible and unlocked. Stop DJ + FX disarms it.</p>
+<p><b>Local party</b> • Load the original party ZIP directly. Start party begins at the selected track. Back to mix restores the loaded songs and position. Tap Play to resume. Music files replaces the queue. Setup &amp; clips can add songs for this session. Save edited pack exports voice and pad settings only.</p><p><b>Full Auto</b> plays your approved Marin opening, a party horn with Auto FX, then starts your selected music. Tap Play if Spotify needs a hand. <b>Co-DJ</b> leaves starting the music to you. Both modes schedule approved lines once each and can add occasional recorded effects after upbeat breaks. <b>Manual</b> leaves all cues to you. Changing modes or ending the party stops automatic cues and leaves the midnight switch alone. Manual buttons always work. Tap Midnight to arm the Eastern countdown or rehearse. Keep this tab visible and unlocked. Stop DJ + FX disarms it.</p>
 <p><b>Stop DJ + FX</b> cancels all cues and leaves music alone. Marin is an AI voice. No microphone or laptop required.</p>
 <details><summary>Recording credits</summary><p>Mike Koenig via SoundBible, <a style="color:var(--mint)" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Clips adjusted for volume and fades, with excerpts and repeated horn blasts.</p><p><a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1817-Party-Horn.html">Party Horn</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1542-Air-Horn.html">Air Horn</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/988-Applause.html">Applause</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/778-Whistling.html">Whistling</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/2010-Laughter.html">Laughter</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1700-5-Sec-Crowd-Cheer.html">5 Sec Crowd Cheer</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/716-Drum-Roll.html">Drum Roll</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1531-Temple-Bell.html">Temple Bell</a></p></details></dialog>
 <script src="./recordings-v1.js"></script>
@@ -189,7 +189,19 @@ function playback(e){watch27(e.data);progress(e.data);
  if(!streaming&&waiting.length){clearTimeout(pauseTimer);restore=true;let todo=waiting;waiting=[];todo.forEach(f=>f())}
  else if(streaming&&(spoken||active.size)){controller.pause()}
 }
-function showLocal(v){resetProgress();local=v;id('stream').textContent=v?'Spotify':'Play Spotify';id('music').hidden=!v;id('spotify').hidden=v;id('stream').classList.toggle('on',!v);id('files').classList.toggle('on',v)}
+id('files').onclick=()=>{
+ if(live27||intro)return;
+ if(local||!tracks.length){id('songs').value='';id('songs').click();return}
+ unlock();restore=false;clearWait();++loadVersion;
+ const old=controller;controller=null;streaming=false;
+ try{old?.pause()}catch{}
+ try{old?.destroy?.()}catch{}
+ id('embed').replaceChildren();showLocal(true);
+ id('track').selectedIndex=slot;showTime();
+ if(run)plan();
+ msg(tracks.length+' songs • tap Play to resume your mix.')
+};
+function showLocal(v){id('files').textContent=v?'Music files':tracks.length?'Back to mix':'Music files';resetProgress();local=v;id('stream').textContent=v?'Spotify':'Play Spotify';id('music').hidden=!v;id('spotify').hidden=v;id('stream').classList.toggle('on',!v);id('files').classList.toggle('on',v)}
 function openPlaylist(){
  if(!pack.tracks){id('config').showModal();return}
  pauseMusic();showLocal(false);restore=false;clearWait();
