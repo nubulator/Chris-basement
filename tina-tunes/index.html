@@ -239,7 +239,7 @@ async function readPartyZip(file){
   if(!size||start+size>file.size||len>255)throw Error();
   const name=await file.slice(at+30,at+30+len).text();
   if(name==='Tina.json'&&!manifest&&size<=25000000)manifest=file.slice(start,start+size);
-  else if(/^\d{3} - [^/\\]+\.mp3$/i.test(name))entries.push(new File([file.slice(start,start+size)],name,{type:'audio/mpeg'}));
+  else if(/^\d{3} - [^/\\]+\.(?:mp3|m4a)$/i.test(name))entries.push(new File([file.slice(start,start+size)],name,{type:/\.m4a$/i.test(name)?'audio/mp4':'audio/mpeg'}));
   else throw Error();
   at=start+size
  }
@@ -268,7 +268,7 @@ async function startMusic(){
   if(offset>=buf.duration)offset=0;
   node.onended=()=>{if(key!==serial||source!==node)return;node.disconnect();source=null;pickTrack(slot+1)};
   level();started=ctx.currentTime;node.start(0,offset);source=node;pendingMusic=false;
-  id('transport').textContent='Pause';showTime();msg('Playing • '+tracks[slot].name.replace(/\.mp3$/i,''))
+  id('transport').textContent='Pause';showTime();msg('Playing • '+tracks[slot].name.replace(/\.(?:mp3|m4a)$/i,''))
  }catch{
   if(key!==serial)return;
   pauseMusic(true);msg('Music could not start. Tap Play to retry or Next for another song.')
