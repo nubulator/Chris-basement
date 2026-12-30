@@ -88,7 +88,7 @@ async function play(cmd){
   const buf=override||(i>=9?samples[i-9]:await recording(k));
   if(!active.has(job))return;
   if(!tick)flash(i);
-  const start=ctx.currentTime+.008,offset=i===5?.25:0;
+  const start=ctx.currentTime+.008,offset=i===5&&!override?.25:0;
   const amp=swaps[i]?.79:i>=10?.76:tick?.25:([.49,.48,.45,.72,.94,.85,.76,.88,.68][i]??1);
   const seq=i===2?[[0,.24],[.32,.24],[.64,1.35]]:[[0,tick?.23:i===6?4.3:buf.duration]];
   seq.forEach(([delay,length],j)=>{
@@ -312,14 +312,14 @@ id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
  if(b.duration>30)throw Error();return b
  }));
  const nextSwaps={};
- for(const i of [1,4]){
+ for(const i of [1,4,5]){
  const fx=p.fxOverrides?.[i];if(!fx)continue;
  const b=await ctx.decodeAudioData(Uint8Array.from(atob(fx.audio),c=>c.charCodeAt(0)).buffer);
  if(b.duration>10)throw Error();nextSwaps[i]=b
  }
  panic();pack=p;privateFx=sound;swaps=nextSwaps;
- for(const i of [1,4]){
- const badge=el('b');badge.textContent=swaps[i]?'♫':i===1?'◖))':'↗↘';
+ for(const i of [1,4,5]){
+ const badge=el('b');badge.textContent=swaps[i]?'♫':i===1?'◖))':i===5?'☺':'↗↘';
  pads[i].replaceChildren(badge,swaps[i]?String(p.fxOverrides[i].label).slice(0,20):names[i])
  }
  extra.forEach((buf,i)=>{
