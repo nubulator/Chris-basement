@@ -18,7 +18,19 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <div id=roasts class=grid></div><label>Voice<input type=range id=voice value=82><span>82%</span></label></div>
 <div class="panel unit"><div class=line><h2>Recorded FX</h2><button class=mini id=stop>Stop FX</button></div><div id=pads class=grid></div><label>FX<input type=range id=fx value=38><span>38%</span></label></div></div>
 <footer><span id=msg role=status>Load your pack to review lines. Keep this screen awake for automatic cues.</span><button class=mini id=wake>Keep awake</button><button class=mini id=help>Help</button></footer></div>
-<div id=big></div>
+<div id=big style="font-size:14vw;inset:20% 12%"></div>
+<div id=after27 hidden style="position:fixed;bottom:0;left:0;right:0;background:#19182c;padding:10px;z-index:5;text-align:center"><strong id=song27></strong> <a class=btn id=go27 target=_blank rel=noopener>Open song</a> <button id=next27 class=hot>Next • Sinatra</button> <button id=back27>Back to playlist</button></div>
+<dialog id=mid27><div class=line><h2>Midnight • 2027</h2><button class=close>Done</button></div>
+<p><b id=armed27></b> · Dec 31, Eastern time</p>
+<p>11:59:39 PM • Studio music pauses. Tina leads the countdown. At midnight, horns and cheers welcome 2027.</p>
+<p>12:00:11 AM • Auld Lang Syne → New York, New York</p>
+<small>Keep the studio visible, plugged in and unlocked. Pause any separate music app yourself. Spotify may require a tap or play previews. Use Next • Sinatra if needed.</small>
+<details><summary>Hands-free songs • select both audio files</summary>
+<label>1 · Auld Lang Syne<input type=file accept="audio/*" id=file270></label>
+<label>2 · New York, New York<input type=file accept="audio/*" id=file271></label>
+<small>Files stay in this tab. Select them again after reloading.</small></details>
+<p id=mode27>Spotify mode</p><div class=row><button class=hot id=arm27>Arm midnight</button><button id=demo27>Rehearse</button><button id=off27>Disarm</button></div>
+<small>Rehearsal pauses music, skips songs and disarms the timer. Arm again afterward. Stop DJ + FX also disarms.</small></dialog>
 <input type=file id=pack hidden accept=".json,application/json,text/plain">
 <dialog id=config><div class=line><h2>Studio setup</h2><button class=close>Done</button></div>
 <div class=row><button id=import>Load pack</button><button id=save>Save edited pack</button></div>
@@ -39,7 +51,7 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <p>Connect the speaker to this tablet. Turn it sideways, plug in power and keep the studio visible. Start at low volume.</p>
 <p><b>Load pack</b> opens your private JSON file. Review and approve clips first. Enable tablet speech in Setup if you want unrecorded lines. Save an edited pack before leaving.</p>
 <p><b>Spotify</b> uses the embedded player. Check for full songs before the party. If playback is limited, choose music files on your tablet for continuous music. Spotify pauses for cues. Tap Play again if your browser blocks resume.</p>
-<p><b>Start party</b> schedules approved lines at random intervals. Each plays once per run. Manual buttons always work. Midnight is a separate switch for the next local New Year, with on-screen numbers and chimes. Keep the tab open and the screen unlocked.</p>
+<p><b>Start party</b> schedules approved lines at random intervals. Each plays once per run. Manual buttons always work. Tap Midnight to arm the Eastern countdown or rehearse. Keep this tab visible and unlocked. Stop DJ + FX disarms it.</p>
 <p><b>Stop DJ + FX</b> cancels all cues and leaves music alone. Marin is an AI voice. No microphone or laptop required.</p>
 <details><summary>Recording credits</summary><p>Mike Koenig via SoundBible, <a style="color:var(--mint)" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Clips adjusted for volume and fades, with excerpts and repeated horn blasts.</p><p><a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1817-Party-Horn.html">Party Horn</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1542-Air-Horn.html">Air Horn</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/988-Applause.html">Applause</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/778-Whistling.html">Whistling</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/2010-Laughter.html">Laughter</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1700-5-Sec-Crowd-Cheer.html">5 Sec Crowd Cheer</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/716-Drum-Roll.html">Drum Roll</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1531-Temple-Bell.html">Temple Bell</a></p></details></dialog>
 <script src="./recordings-v1.js"></script>
@@ -88,16 +100,16 @@ let tracks=[],local=false,player=null,musicNode,slot=0,controller=null,streaming
 const audio=new Audio();audio.preload='auto';
 function level(){if(mg)mg.gain.setTargetAtTime(+id('musicVol').value/100*(spoken&&id('duck').checked?.22:1),ctx.currentTime,.04)}
 function release(){level();if(!spoken&&!active.size&&!waiting.length&&restore&&controller&&!local){restore=false;controller.resume();msg('If Spotify stays paused, tap Play in the player.')}}
-function cue(fn){
+function cue(fn){if(live27)return;
  unlock().catch(()=>msg('Tap again to enable sound.'));
  if(local||!controller||(!streaming&&!waiting.length)){fn();return}
  waiting.push(fn);if(waiting.length>1)return;
  controller.pause();clearTimeout(pauseTimer);pauseTimer=setTimeout(()=>{if(waiting.length){waiting=[];restore=false;msg('Pause Spotify manually, then tap again.')}},2000)
 }
 function clearWait(){clearTimeout(pauseTimer);waiting=[]}
-function playback(e){
+function playback(e){watch27(e.data);
  streaming=!e.data.isPaused;if(!local)id('stream').textContent=streaming?'Pause Spotify':'Play Spotify';
- if(streaming&&local){controller.pause();return}
+ if(streaming&&(local||live27)){controller.pause();return}
  if(!streaming&&waiting.length){clearTimeout(pauseTimer);restore=true;let todo=waiting;waiting=[];todo.forEach(f=>f())}
  else if(streaming&&(spoken||active.size)){controller.pause()}
 }
@@ -163,11 +175,11 @@ function render(){
  for(let name of people){
  let b=el('button'),group=a.filter(r=>r.name===name);b.textContent=name||'Unnamed';b.disabled=!group.length||!!spoken;b.onclick=()=>roast(choose(group));id('roasts').append(b)}
  let b=el('button');b.textContent=people.length?'Edit set':'Add line';b.className='rand';b.onclick=edit;id('roasts').append(b);
- id('auto').textContent=run?'End party':'Start party';id('count').textContent=count?'Midnight on':'Midnight off';id('count').classList.toggle('on',count);clock()
+ id('auto').textContent=run?'End party':'Start party';id('count').textContent=count?(test27?'Rehearsal':'Armed • ET'):'Midnight off';id('count').classList.toggle('on',count);clock()
 }
 id('random').onclick=()=>roast(choose(pack.rows.filter(eligible)));
 id('fallback').onchange=render;
-function panic(){run=false;count=false;clearWait();silence();stopFX();id('big').textContent='';render();msg('DJ and effects stopped.')}
+function panic(){reset27();run=false;count=false;clearWait();silence();stopFX();id('big').textContent='';render();msg('DJ and effects stopped.')}
 id('panic').onclick=panic;id('hush').onclick=()=>{clearWait();silence();if(run)plan()};
 id('stop').onclick=()=>{clearWait();stopFX()};
 slider.oninput=()=>{vol=+slider.value;slider.nextElementSibling.textContent=vol+'%';if(ctx)gain.gain.value=vol/100};
@@ -177,22 +189,104 @@ for(let i=0;i<3;i++){let f=el('input'),l=el('label');l.textContent='Pad '+(i+1);
  f.onchange=async()=>{let file=f.files[0];if(!file)return;unlock();try{if(file.size>12000000)throw Error();let b=await ctx.decodeAudioData(await file.arrayBuffer());if(b.duration>30)throw Error();samples[i]=b;pads[i+9].disabled=false;pads[i+9].textContent=file.name.replace(/\.[^.]*$/,'').slice(0,20)}catch{alert('Choose an audio clip up to 30 seconds and 12 MB.')}}}
 function plan(){let m=+id('pace').value;due=Date.now()+60000*(m+Math.random()*({5:5,12:8,20:10}[m]))}
 id('pace').onchange=plan;
-let midnight=new Date(new Date().getFullYear()+1,0,1).getTime(),lastSec=11;
+const midnight=Date.parse('2027-01-01T00:00:00-05:00');
+const songs27=['190DTQbucLCgLuWIJx1c4p','0K2WjMLZYr09LKwurGRYRE'],titles27=['Auld Lang Syne','New York, New York'];
+let bank27=null,target27=0,live27=false,test27=false,nodes27=[],revision27=0,track27=-1,near27=false,attempt27=0,files27=[],pending27=0;
+function reset27(){
+ revision27++;count=false;target27=0;live27=test27=false;track27=-1;attempt27++;near27=false;
+ for(const n of nodes27){n.onended=null;try{n.stop()}catch{}}
+ nodes27=[];id('big').textContent='';id('after27').hidden=true
+}
+function spot27(i){
+ track27=i;near27=false;let ticket=++attempt27;
+ id('after27').hidden=false;id('song27').textContent=titles27[i];id('go27').href='https://open.spotify.com/track/'+songs27[i];
+ id('next27').hidden=i===1;showLocal(false);
+ msg('If music does not start, tap Play in Spotify.');
+ if(!controller)return;
+ try{controller.loadUri('spotify:track:'+songs27[i]);
+ setTimeout(()=>{if(attempt27===ticket&&!streaming)controller?.play()},1300)}catch{msg('Use Open song to play in Spotify.')}
+}
+function watch27(s){
+ if(track27<0||s.playingURI!=='spotify:track:'+songs27[track27]||s.isBuffering)return;
+ if(!s.isPaused&&s.duration>0&&s.position>0){near27=s.position>s.duration-2200;msg(s.duration<40000?'Spotify preview only. Open song for full playback.':titles27[track27])}
+ if(track27===0&&s.isPaused&&near27&&(s.position===0||s.position>=s.duration-450))spot27(1)
+}
+id('next27').onclick=()=>spot27(1);
+id('back27').onclick=()=>{reset27();openPlaylist();render()};
+function begin27(){
+ live27=true;restore=false;clearWait();run=false;audio.pause();controller?.pause();silence();stopFX();
+ document.querySelectorAll('dialog[open]').forEach(x=>x.close());
+ const zero=ctx.currentTime+(target27-Date.now())/1000;
+ function fire(b,at,out,amp,limit=b.duration){
+  const t=zero+at,late=Math.max(0,ctx.currentTime-t),dur=Math.min(limit,b.duration);
+  if(late>=dur)return;
+  const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=b;n.connect(g);g.connect(out);
+  g.gain.value=amp;g.gain.setValueAtTime(amp,t+dur-Math.min(.12,(dur-late)/2));g.gain.linearRampToValueAtTime(0,t+dur);
+  n.start(t+late,late,dur-late);nodes27.push(n);return n
+ }
+ fire(bank27[0],-18,vg,1);
+ for(let i=1;i<=10;i++)fire(bank27[i],i-11,vg,1.2);
+ fire(bank27[11],0,vg,1);
+ fire(bank27[12],.05,gain,.47,4.2);fire(bank27[13],1.25,gain,.45);fire(bank27[13],7.96,gain,.68);fire(bank27[12],7.6,gain,.85,3.1);
+ if(!test27&&files27[0]&&files27[1]){
+  fire(files27[0],11,mg,1);let last=fire(files27[1],11+files27[0].duration,mg,1);
+  if(last)last.onended=()=>{nodes27=[];msg('Finale complete. Resume your party playlist when ready.')}
+ }
+ msg(test27?'Rehearsal • music will stay paused':'Midnight celebration • Eastern time')
+}
+function tick27(){
+ if(!count)return;
+ const left=(target27-Date.now())/1000;
+ if(!live27&&left<=21){
+  if(left<0||ctx.state!=='running'){reset27();msg('Midnight missed or audio suspended. Tap Midnight for rehearsal.');render();return}
+  begin27()
+ }
+ if(!live27)return;
+ id('big').textContent=left<=10&&left>0?Math.ceil(left):left<=0&&left>-8?'2027':'';
+ if(left<=-11){
+  const demo=test27;count=live27=test27=false;target27=0;id('big').textContent='';
+  if(demo)msg('Rehearsal complete. Re-arm midnight for the party.');
+  else if(files27[0]&&files27[1])msg('Playing both local songs. Stop DJ + FX cancels the finale.');
+  else spot27(0);
+  render()
+ }
+}
+async function arm27(demo=false){
+ if(!pack.midnight27||pack.midnight27.length!==12){msg('Load the Midnight 2027 pack first.');return}
+ if(!demo&&Date.now()>=midnight){msg('Midnight has passed. Rehearsal is still available.');return}
+ reset27();let token=revision27;
+ try{
+  await unlock();
+  const b=await Promise.all([...pack.midnight27.map(x=>ctx.decodeAudioData(Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer)),recording(5),recording(0)]);
+  if(token!==revision27)return;
+  if(ctx.state!=='running')throw Error();
+  bank27=b;target27=demo?Date.now()+20000:midnight;test27=demo;count=true;keep();msg(demo?'Rehearsal • no songs':'Armed • Dec 31, 11:59:42 PM Eastern. Keep this tab visible.');render()
+ }catch{if(token===revision27){reset27();render();msg('Tap Midnight and arm again to enable sound.')}}
+}
+id('count').onclick=()=>{id('armed27').textContent=count?(test27?'Rehearsing':'Armed for midnight Eastern'):'Off';id('mid27').showModal()};
+id('arm27').onclick=()=>{id('mid27').close();arm27()};
+id('demo27').onclick=()=>{id('mid27').close();arm27(true)};
+id('off27').onclick=()=>{id('mid27').close();reset27();render();msg('Midnight off')};
+[0,1].forEach(i=>id('file27'+i).onchange=async e=>{
+ let f=e.target.files[0];if(!f||live27)return;pending27++;
+ try{await unlock();files27[i]=await ctx.decodeAudioData(await f.arrayBuffer())}
+ catch{files27[i]=null;e.target.value=''}
+ finally{pending27--;id('mode27').textContent=pending27?'Loading…':files27[0]&&files27[1]?'Both songs ready locally':'Spotify mode • both files required for local playback'}
+});
+
 function clock(){
- let n=Math.max(0,Math.ceil((midnight-Date.now())/1000));
+ let n=Math.max(0,Math.ceil(((target27||midnight)-Date.now())/1000));
  $('time').textContent=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>(''+x).padStart(2,'0')).join(':');
- id('date').textContent='New Year '+new Date(midnight).getFullYear();
+ id('date').textContent=test27?'Rehearsal':'2027 • Eastern';
  let pool=pack.rows.filter(r=>eligible(r)&&!used.has(r));
  id('status').textContent=spoken?'On air':!run?'Manual mode':!pool.length?'Set complete':'Next in '+Math.max(0,Math.ceil((due-Date.now())/60000))+' min';
- if(document.hidden||$('dialog[open]'))return;
- if(count&&n<=10&&n<lastSec){lastSec=n;id('big').textContent=n||'NYE!';if(n){cue(()=>play('tick'))}else{count=false;cue(()=>play('p8'));setTimeout(()=>id('big').textContent='',2300);id('count').textContent='Midnight off';id('count').classList.remove('on')}}
+ tick27();if(document.hidden||$('dialog[open]')||live27)return;
  if(run&&Date.now()>=due&&pool.length&&!spoken&&!waiting.length&&(!count||n>40)){plan();roast(choose(pool))}
 }
-id('auto').onclick=()=>{unlock();run=!run;if(run){used.clear();plan();keep();msg('Automatic lines play once each. Midnight has its own switch.')}else{silence();clearWait()}render()};
-id('count').onclick=()=>{unlock();count=!count;if(count)keep();else id('big').textContent='';render()};
+id('auto').onclick=()=>{if(live27)return;unlock();run=!run;if(run){used.clear();plan();keep();msg('Automatic lines play once each. Midnight has its own switch.')}else{silence();clearWait()}render()};
 async function keep(){try{if(!wake){wake=await navigator.wakeLock.request('screen');id('wake').textContent='Awake ✓';wake.onrelease=()=>{wake=null;id('wake').textContent='Keep awake'}}}catch{msg('Keep this screen unlocked manually for timed cues.')}}
 id('wake').onclick=()=>wake?wake.release():keep();
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearWait();if(run)plan()}else{if(run||count)keep();if(run)plan()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearWait();if(run)plan()}else{if(run||count)keep();if(count)ctx?.resume().catch(()=>{});if(run)plan()}});
 
 let index=0;
 function readPack(p){
@@ -201,9 +295,9 @@ function readPack(p){
  for(let r of p.rows){r.owner=r.owner??r.name;r.ok=!!(r.ok===true&&r.approvedText===r.text&&r.approvedName===r.name)}
  return p
 }
-id('load').onclick=id('import').onclick=()=>{id('pack').value='';id('pack').click()};
+id('load').onclick=id('import').onclick=()=>{unlock().catch(()=>{});id('pack').value='';id('pack').click()};
 id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
- try{if(file.size>25000000)throw Error();let p=readPack(JSON.parse(await file.text()));panic();pack=p;used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist()}
+ try{if(file.size>25000000)throw Error();let p=readPack(JSON.parse(await file.text()));panic();pack=p;used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist();if(p.midnight27&&Date.now()<midnight)arm27()}
  catch{msg('Choose a valid Tina Tunes JSON pack.');alert('Could not load this pack. Choose the private JSON file.')}}
 function save(){
  let a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));a.download='Tina-Tunes-Edited.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
@@ -215,7 +309,7 @@ function populate(){
  id('pick').selectedIndex=index;id('line').value=r.text;id('guest').value=r.name;update()
 }
 function update(){let r=pack.rows[index];id('approve').checked=r.ok;id('approve').disabled=id('preview').disabled=!r.name.trim()||!r.text.trim();id('kind').textContent=recorded(r)?'Marin • recorded':(id('fallback').checked?'Device voice':'Needs Marin recording');id('reviewNote').textContent=pack.rows.filter(r=>r.ok).length+' approved • Save to keep changes.';id('pick').options[index].textContent=(r.ok?'✓ ':'')+(index+1)+' · '+r.name+' — '+r.text.slice(0,45)}
-function edit(){panic();index=Math.max(0,pack.rows.findIndex(recorded));if(!pack.rows.length)newLine();else populate();id('editor').showModal()}
+function edit(){if(count){msg('Disarm midnight before editing.');return}panic();index=Math.max(0,pack.rows.findIndex(recorded));if(!pack.rows.length)newLine();else populate();id('editor').showModal()}
 id('review').onclick=edit;
 id('pick').onchange=e=>{silence();index=e.target.selectedIndex;populate()};
 id('add').onclick=()=>{silence();newLine()};
