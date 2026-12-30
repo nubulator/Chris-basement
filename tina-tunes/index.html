@@ -23,12 +23,12 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <dialog id=config><div class=line><h2>Studio setup</h2><button class=close>Done</button></div>
 <div class=row><button id=import>Load pack</button><button id=save>Save edited pack</button></div>
 <p>Your drafts stay in this tab. Save an edited pack to keep approvals and edits after closing. Importing replaces the open set.</p>
-<label><input type=checkbox id=fallback>Allow approved lines with the tablet’s speech voice</label>
+<label><input type=checkbox id=fallback>Allow device voice for previews and approved lines without Marin audio</label>
 <p id=who></p><label><input type=checkbox id=duck checked>Lower local music during announcements</label>
 <hr><h2>Spotify playlist</h2><input type=text id=playlist placeholder="Paste Spotify playlist link"><button id=use>Open in studio</button>
 <hr><h2>Custom samples</h2><p>These pads play immediately. Choose up to three short audio files you approve for the party. Reload them each session.</p><div id=custom></div>
 </dialog>
-<dialog id=editor><div class=line><h2>Private review</h2><button class=close>Done</button></div><p>Use headphones for previews. Editing clears approval. Recorded audio is available only for the original wording.</p>
+<dialog id=editor><div class=line><h2>Private review</h2><button class=close>Done</button></div><p>Use headphones for previews. Editing clears approval. Edits need a new Marin recording. Save the edited pack and ask for a Marin retake.</p>
 <select id=pick aria-label="Choose roast"></select><div class=line><small id=kind></small><button id=add>New line</button></div>
 <input type=text id=guest maxlength=22 placeholder="Guest or group"><textarea id=line maxlength=420 placeholder="Type a line"></textarea>
 <label><input type=checkbox id=approve>Approve this exact line for playback</label>
@@ -136,6 +136,7 @@ const eligible=r=>r.ok&&r.name.trim()&&r.text.trim()&&(recorded(r)||(id('fallbac
 let excluded=new Set(),buffers=new WeakMap();
 async function speak(r,preview=false){
  if(spoken||(!preview&&!eligible(r)))return;
+ if(!recorded(r)&&!id('fallback').checked){id('reviewNote').textContent='Needs a new Marin recording. Save the edited pack for a retake.';return}
  let t=++epoch;spoken={};level();render();let label=preview?'reviewNote':'msg';
  id(label).textContent=(recorded(r)?'Marin':'Tablet voice')+' • '+r.name;
  try{if(recorded(r)){
@@ -202,7 +203,7 @@ function readPack(p){
 }
 id('load').onclick=id('import').onclick=()=>{id('pack').value='';id('pack').click()};
 id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
- try{if(file.size>15000000)throw Error();let p=readPack(JSON.parse(await file.text()));panic();pack=p;used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist()}
+ try{if(file.size>25000000)throw Error();let p=readPack(JSON.parse(await file.text()));panic();pack=p;used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist()}
  catch{msg('Choose a valid Tina Tunes JSON pack.');alert('Could not load this pack. Choose the private JSON file.')}}
 function save(){
  let a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));a.download='Tina-Tunes-Edited.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
@@ -213,7 +214,7 @@ function populate(){
  let r=pack.rows[index];id('pick').replaceChildren(...pack.rows.map((x,i)=>new Option((x.ok?'✓ ':'')+(i+1)+' · '+x.name+' — '+x.text.slice(0,45),i)));
  id('pick').selectedIndex=index;id('line').value=r.text;id('guest').value=r.name;update()
 }
-function update(){let r=pack.rows[index];id('approve').checked=r.ok;id('approve').disabled=id('preview').disabled=!r.name.trim()||!r.text.trim();id('kind').textContent=recorded(r)?'Marin • recorded':'Tablet speech';id('reviewNote').textContent=pack.rows.filter(r=>r.ok).length+' approved • Save to keep changes.';id('pick').options[index].textContent=(r.ok?'✓ ':'')+(index+1)+' · '+r.name+' — '+r.text.slice(0,45)}
+function update(){let r=pack.rows[index];id('approve').checked=r.ok;id('approve').disabled=id('preview').disabled=!r.name.trim()||!r.text.trim();id('kind').textContent=recorded(r)?'Marin • recorded':(id('fallback').checked?'Device voice':'Needs Marin recording');id('reviewNote').textContent=pack.rows.filter(r=>r.ok).length+' approved • Save to keep changes.';id('pick').options[index].textContent=(r.ok?'✓ ':'')+(index+1)+' · '+r.name+' — '+r.text.slice(0,45)}
 function edit(){panic();index=Math.max(0,pack.rows.findIndex(recorded));if(!pack.rows.length)newLine();else populate();id('editor').showModal()}
 id('review').onclick=edit;
 id('pick').onchange=e=>{silence();index=e.target.selectedIndex;populate()};
