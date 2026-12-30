@@ -40,9 +40,9 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <input type=file id=pack hidden accept=".json,.zip,application/zip,application/json,text/plain">
 <dialog id=config><div class=line><h2>Studio setup</h2><button class=close>Done</button></div>
 <div class=row><button id=import>Load pack</button><button id=save>Save edited pack</button></div>
-<p>Your drafts stay in this tab. Save an edited pack to keep approvals and edits after closing. Importing replaces the open set.</p>
+<div class=row><button class=hot id=remember>Remember on this device</button><button id=forget>Forget saved mix</button></div><p id=memory role=status>Save the original ZIP and extra songs in this browser. Keep a backup in Files.</p><p>Your drafts stay in this tab. Save an edited pack to keep approvals and edits after closing. Importing replaces the open set.</p>
 <label><input type=checkbox id=fallback>Allow device voice for previews and approved lines without Marin audio</label>
-<label class=btn>Add songs to local queue<input id=moreMusic hidden type=file multiple accept="audio/*,.mp3,.m4a"></label><small>Choose unprotected audio files. Additions last for this session.</small><div id=extraSlots></div><p id=who></p><label><input type=checkbox id=duck checked>Lower local music during announcements</label>
+<label class=btn>Add songs to local queue<input id=moreMusic hidden type=file multiple accept="audio/*,.mp3,.m4a"></label><small>Choose unprotected audio files. Use the named buttons below for preset positions. Other songs go at the end.</small><div id=extraSlots></div><p id=who></p><label><input type=checkbox id=duck checked>Lower local music during announcements</label>
 <hr><h2>Spotify playlist</h2><input type=text id=playlist placeholder="Paste Spotify playlist link"><button id=use>Open in studio</button>
 <hr><h2>Custom samples</h2><p>These pads play immediately. Choose up to seven short audio files you approve for the party. Pack samples load automatically. Manual overrides last for this session.</p><div id=custom></div>
 </dialog>
@@ -57,7 +57,7 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <p>Connect the speaker to this tablet. Turn it sideways, plug in power and keep the studio visible. Start at low volume.</p>
 <p><b>Load pack</b> opens your private JSON file. Review and approve clips first. Enable tablet speech in Setup if you want unrecorded lines. Save an edited pack before leaving.</p>
 <p><b>Spotify</b> uses the embedded player. Check for full songs before the party. If playback is limited, choose music files on your tablet for continuous music. Spotify pauses for cues. Tap Play again if your browser blocks resume.</p>
-<p><b>Local party</b> • Load the original party ZIP directly. Start party begins at the selected track. Back to mix restores the loaded songs and position. Tap Play to resume. Music files replaces the queue. Setup &amp; clips can add songs for this session. Save edited pack exports voice and pad settings only.</p><p><b>Full Auto</b> plays your approved Marin opening, a party horn with Auto FX, then starts your selected music. Tap Play if Spotify needs a hand. <b>Co-DJ</b> leaves starting the music to you. Both modes schedule approved lines once each and can add occasional recorded effects after upbeat breaks. <b>Manual</b> leaves all cues to you. Changing modes or ending the party stops automatic cues and leaves the midnight switch alone. Manual buttons always work. Tap Midnight to arm the Eastern countdown or rehearse. Keep this tab visible and unlocked. Stop DJ + FX disarms it.</p>
+<p><b>Local party</b> • Load the original party ZIP directly. Start party begins at the selected track. Back to mix restores the loaded songs and position. Tap Play to resume. Music files replaces the queue. Setup &amp; clips can remember the ZIP and added songs on this device. Re-arm midnight after reopening. Save edited pack exports voice and pad settings only.</p><p><b>Full Auto</b> plays your approved Marin opening, a party horn with Auto FX, then starts your selected music. Tap Play if Spotify needs a hand. <b>Co-DJ</b> leaves starting the music to you. Both modes schedule approved lines once each and can add occasional recorded effects after upbeat breaks. <b>Manual</b> leaves all cues to you. Changing modes or ending the party stops automatic cues and leaves the midnight switch alone. Manual buttons always work. Tap Midnight to arm the Eastern countdown or rehearse. Keep this tab visible and unlocked. Stop DJ + FX disarms it.</p>
 <p><b>Stop DJ + FX</b> cancels all cues and leaves music alone. Marin is an AI voice. No microphone or laptop required.</p>
 <details><summary>Recording credits</summary><p>Mike Koenig via SoundBible, <a style="color:var(--mint)" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Clips adjusted for volume and fades, with excerpts and repeated horn blasts.</p><p><a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1817-Party-Horn.html">Party Horn</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1542-Air-Horn.html">Air Horn</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/988-Applause.html">Applause</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/778-Whistling.html">Whistling</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/2010-Laughter.html">Laughter</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1700-5-Sec-Crowd-Cheer.html">5 Sec Crowd Cheer</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/716-Drum-Roll.html">Drum Roll</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1531-Temple-Bell.html">Temple Bell</a></p></details></dialog>
 <script src="./recordings-v1.js"></script>
@@ -274,12 +274,12 @@ async function startMusic(){
   pauseMusic(true);msg('Music could not start. Tap Play to retry or Next for another song.')
  }
 }
-id('songs').onchange=e=>{if(!e.target.files.length)return;if(intro)endSession();unlock();restore=false;clearWait();controller?.pause();showLocal(true);anchors=[];placed.clear();tracks=Array.from(e.target.files);id('track').replaceChildren(...tracks.map((f,i)=>new Option(f.name,i)));pickTrack(0)};
+id('songs').onchange=e=>{if(!e.target.files.length)return;if(intro)endSession();unlock();restore=false;clearWait();controller?.pause();showLocal(true);memorySource=null;remembered=false;memoryLabel();anchors=[];placed.clear();tracks=Array.from(e.target.files);id('track').replaceChildren(...tracks.map((f,i)=>new Option(f.name,i)));pickTrack(0)};
 id('moreMusic').onchange=e=>{
  const more=Array.from(e.target.files);if(!more.length)return;
  const first=!tracks.length;tracks.push(...more);listTracks();
  if(first||!local){restore=false;controller?.pause();showLocal(true);pickTrack(first?0:tracks.length-more.length,false)}
- e.target.value='';id('config').close();msg(tracks.length+' songs in the local queue.')
+ e.target.value='';id('config').close();msg(tracks.length+' songs in the local queue.');saveExtra()
 };
 id('track').onchange=e=>pickTrack(e.target.selectedIndex);
 id('transport').onclick=()=>{if(!intro)(source||pendingMusic)?pauseMusic():startMusic()};
@@ -489,7 +489,10 @@ function readPack(p){
  return p
 }
 id('load').onclick=id('import').onclick=()=>{unlock().catch(()=>{});id('pack').value='';id('pack').click()};
-id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
+id('pack').onchange=e=>loadParty(e.target.files[0]);
+async function loadParty(file,saved=null){
+ if(!file)return;
+ ++generation;const original=file;
  try{let bundle=null;
  if(/\.zip$/i.test(file.name)){msg('Opening local mix…');bundle=await readPartyZip(file);file=bundle.manifest}
  if(file.size>25000000)throw Error();let p=readPack(JSON.parse(await file.text()));let sound=null;
@@ -506,8 +509,14 @@ id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
  if(b.duration>10)throw Error();nextSwaps[i]=b
  }
  if(bundle){restore=false;controller?.pause();loadVersion++;controller?.destroy?.();controller=null;streaming=false;pauseMusic()}
- panic();anchors=bundle?bundle.entries.slice():[];placed.clear();pack=p;
- if(bundle){tracks=bundle.entries;slot=0;showLocal(true);listTracks();pickTrack(0,false)}privateFx=primeFX(sound);swaps=nextSwaps;Object.values(swaps).forEach(primeFX);warmPads();
+ panic();memorySource=bundle?original:null;remembered=!!saved;memoryLabel();anchors=bundle?bundle.entries.slice():[];placed.clear();pack=p;
+ if(bundle){tracks=bundle.entries;slot=0;
+ if(saved)for(const item of saved.extra){
+  const song=new File([item.data],item.name,{type:item.data.type});
+  const entry=pack.slots?.[item.place];
+  if(entry)placed.set(entry,song);
+  tracks.splice(Math.min(item.at,tracks.length),0,song)
+ }showLocal(true);listTracks();pickTrack(0,false)}privateFx=primeFX(sound);swaps=nextSwaps;Object.values(swaps).forEach(primeFX);warmPads();
  for(const i of [1,4,5]){
  const badge=el('b');badge.textContent=swaps[i]?'♫':i===1?'◖))':i===5?'☺':'↗↘';
  pads[i].replaceChildren(badge,swaps[i]?String(p.fxOverrides[i].label).slice(0,20):names[i])
@@ -518,8 +527,8 @@ id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
  const badge=el('b');badge.textContent='0'+(i+1);
  pads[i+9].replaceChildren(badge,buf?String(p.customPads[i].label).slice(0,20):names[i+9]);pads[i+9].disabled=!buf
  });
- const icon=el('b');icon.textContent='★';pads[6].replaceChildren(icon,privateFx?String(p.pad7.label).slice(0,16):names[6]);used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist();if(p.midnight27&&Date.now()<midnight)arm27()}
- catch{msg('Choose a Tina Tunes ZIP or JSON pack.');alert('Choose the original party ZIP or a Tina JSON pack.')}}
+ const icon=el('b');icon.textContent='★';pads[6].replaceChildren(icon,privateFx?String(p.pad7.label).slice(0,16):names[6]);used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist();if(saved){msg(tracks.length+' songs restored • tap Start party. Arm midnight separately.')}else if(p.midnight27&&Date.now()<midnight)arm27()}
+ catch{if(saved)throw Error();msg('Choose a Tina Tunes ZIP or JSON pack.');alert('Choose the original party ZIP or a Tina JSON pack.')}}
 function save(){
  let a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));a.download='Tina-Tunes-Edited.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
@@ -564,12 +573,80 @@ function showSlots(){
     if(placed.has(other)&&other[1]===after)at++
    }
    tracks.splice(at,0,file);placed.set(entry,file);slot=tracks.indexOf(selected);
-   listTracks();showSlots();msg(tracks.length+' songs • added '+title.slice(0,54))
+   listTracks();showSlots();msg(tracks.length+' songs • added '+title.slice(0,54));saveExtra()
   };
   label.append(picker);group.append(label)
  }
 }
 id('settings').onclick=()=>{showSlots();id('who').replaceChildren();for(let n of new Set(pack.rows.map(r=>r.name))){let b=el('button');b.className='mini';function paint(){b.textContent=n+(excluded.has(n)?' • muted':' • on');b.classList.toggle('on',!excluded.has(n))}paint();b.onclick=()=>{if(excluded.has(n))excluded.delete(n);else excluded.add(n);pack.rows.filter(r=>r.name===n).forEach(r=>r.skip=excluded.has(n));paint();render()};id('who').append(b,' ')}id('config').showModal()};
 id('help').onclick=()=>id('guide').showModal();document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-render();setInterval(clock,250);
+let memorySource=null,remembered=false,dbPromise,writing=Promise.resolve(),generation=0;
+function memoryLabel(note){
+ id('remember').disabled=!memorySource;
+ id('remember').textContent=remembered?'Saved on this device ✓':'Remember on this device';
+ id('memory').textContent=note||(remembered?'Saved in this browser. New songs save automatically. Keep the ZIP in Files.':'Load a ZIP, then remember it here with extra songs. Keep the original in Files.')
+}
+function openDB(){
+ if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+  const q=indexedDB.open('tina-tunes-local-v1',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('mix');
+  q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)
+ });
+ return dbPromise
+}
+async function transaction(mode,fn){
+ const db=await openDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('mix',mode),store=tx.objectStore('mix');
+  tx.oncomplete=()=>resolve(result?.());tx.onabort=()=>reject(tx.error);
+  let result;
+  try{result=fn(store)}catch(e){tx.abort();reject(e)}
+ })
+}
+function saveExtra(full=false){
+ if(!memorySource||(!full&&!remembered))return;
+ const token=generation,zip=memorySource;
+ const extra=[];
+ tracks.forEach((f,at)=>{
+  if(anchors.includes(f))return;
+  const place=Array.isArray(pack.slots)?pack.slots.findIndex(e=>placed.get(e)===f):-1;
+  extra.push({at,place,name:f.name,data:f.slice(0,f.size,f.type)})
+ });
+ const total=tracks.length;
+ remembered=true;id('remember').disabled=true;id('memory').textContent='Saving… keep this tab open.';msg('Saving mix on this device…');
+ writing=writing.then(()=>transaction('readwrite',store=>{
+  if(full)store.put({data:zip.slice(0,zip.size,'application/zip'),name:zip.name},'zip');
+  store.put(extra,'extras')
+ })).then(()=>{
+  if(token!==generation)return;
+  memoryLabel();msg(total+' songs saved on this device.')
+ }).catch(()=>{
+  if(token!==generation)return;
+  remembered=false;const note='Could not save. Check free space and use a regular tab. Your loaded mix still works.';memoryLabel(note);msg(note)
+ })
+}
+id('remember').onclick=()=>saveExtra(true);
+id('forget').onclick=async()=>{
+ if(!confirm('Remove the saved copy and added songs from this browser? Your current session and original ZIP will stay intact.'))return;
+ ++generation;remembered=false;await writing;
+ try{await transaction('readwrite',store=>{store.clear()});memoryLabel('Saved copy removed. Current session unchanged.')}
+ catch{memoryLabel('Could not remove the saved copy. Please retry.')}
+};
+async function restoreSaved(){
+ memoryLabel();
+ if(!window.indexedDB)return;
+ const token=generation;
+ try{
+  const saved=await transaction('readonly',store=>{
+   const a=store.get('zip'),b=store.get('extras');
+   return ()=>({zip:a.result,extra:b.result||[]})
+  });
+  if(!saved.zip||generation!==token||run||local||pack.rows.length)return;
+  msg('Restoring your saved mix…');id('load').disabled=id('import').disabled=true;
+  unlock().catch(()=>{});
+  await loadParty(new File([saved.zip.data],saved.zip.name,{type:'application/zip'}),saved)
+ }catch{msg('Saved mix unavailable. Tap Load pack to choose your ZIP.')}
+ finally{id('load').disabled=id('import').disabled=false}
+}
+render();setInterval(clock,250);restoreSaved();
 </script></body></html>
