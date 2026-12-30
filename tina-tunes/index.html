@@ -42,7 +42,7 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <div class=row><button id=import>Load pack</button><button id=save>Save edited pack</button></div>
 <p>Your drafts stay in this tab. Save an edited pack to keep approvals and edits after closing. Importing replaces the open set.</p>
 <label><input type=checkbox id=fallback>Allow device voice for previews and approved lines without Marin audio</label>
-<label class=btn>Add songs to local queue<input id=moreMusic hidden type=file multiple accept="audio/*,.mp3,.m4a"></label><small>Choose unprotected audio files. Additions last for this session.</small><p id=who></p><label><input type=checkbox id=duck checked>Lower local music during announcements</label>
+<label class=btn>Add songs to local queue<input id=moreMusic hidden type=file multiple accept="audio/*,.mp3,.m4a"></label><small>Choose unprotected audio files. Additions last for this session.</small><div id=extraSlots></div><p id=who></p><label><input type=checkbox id=duck checked>Lower local music during announcements</label>
 <hr><h2>Spotify playlist</h2><input type=text id=playlist placeholder="Paste Spotify playlist link"><button id=use>Open in studio</button>
 <hr><h2>Custom samples</h2><p>These pads play immediately. Choose up to seven short audio files you approve for the party. Pack samples load automatically. Manual overrides last for this session.</p><div id=custom></div>
 </dialog>
@@ -249,7 +249,7 @@ async function startMusic(){
   pauseMusic(true);msg('Music could not start. Tap Play to retry or Next for another song.')
  }
 }
-id('songs').onchange=e=>{if(!e.target.files.length)return;if(intro)endSession();unlock();restore=false;clearWait();controller?.pause();showLocal(true);tracks=Array.from(e.target.files);id('track').replaceChildren(...tracks.map((f,i)=>new Option(f.name,i)));pickTrack(0)};
+id('songs').onchange=e=>{if(!e.target.files.length)return;if(intro)endSession();unlock();restore=false;clearWait();controller?.pause();showLocal(true);anchors=[];placed.clear();tracks=Array.from(e.target.files);id('track').replaceChildren(...tracks.map((f,i)=>new Option(f.name,i)));pickTrack(0)};
 id('moreMusic').onchange=e=>{
  const more=Array.from(e.target.files);if(!more.length)return;
  const first=!tracks.length;tracks.push(...more);listTracks();
@@ -477,7 +477,7 @@ id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
  if(b.duration>10)throw Error();nextSwaps[i]=b
  }
  if(bundle){restore=false;controller?.pause();loadVersion++;controller?.destroy?.();controller=null;streaming=false;pauseMusic()}
- panic();pack=p;
+ panic();anchors=bundle?bundle.entries.slice():[];placed.clear();pack=p;
  if(bundle){tracks=bundle.entries;slot=0;showLocal(true);listTracks();pickTrack(0,false)}privateFx=sound;swaps=nextSwaps;
  for(const i of [1,4,5]){
  const badge=el('b');badge.textContent=swaps[i]?'♫':i===1?'◖))':i===5?'☺':'↗↘';
@@ -512,7 +512,35 @@ id('none').onclick=()=>{if(confirm('Clear approvals for this entire set?')){pack
 id('preview').onclick=()=>{clearWait();silence();let r=pack.rows[index];cue(()=>speak(r,true))};
 id('cut').onclick=()=>{clearWait();silence()};
 id('editor').onclose=()=>{clearWait();silence();msg('Review closed. '+pack.rows.filter(eligible).length+' playable.');render()};
-id('settings').onclick=()=>{id('who').replaceChildren();for(let n of new Set(pack.rows.map(r=>r.name))){let b=el('button');b.className='mini';function paint(){b.textContent=n+(excluded.has(n)?' • muted':' • on');b.classList.toggle('on',!excluded.has(n))}paint();b.onclick=()=>{if(excluded.has(n))excluded.delete(n);else excluded.add(n);pack.rows.filter(r=>r.name===n).forEach(r=>r.skip=excluded.has(n));paint();render()};id('who').append(b,' ')}id('config').showModal()};
+let anchors=[],placed=new Map();
+function showSlots(){
+ const group=id('extraSlots');group.replaceChildren();
+ if(!Array.isArray(pack.slots)||!anchors.length)return;
+ for(const entry of pack.slots.slice(0,12)){
+  if(!Array.isArray(entry))continue;
+  const [title,after]=entry;
+  if(typeof title!=='string'||!Number.isInteger(after)||!anchors[after-1])continue;
+  const label=el('label'),picker=el('input');
+  label.className='btn';label.style.margin='4px';
+  label.textContent=(placed.has(entry)?'✓ Replace ':'+ ')+title.slice(0,54)+' • after '+after;
+  picker.type='file';picker.hidden=true;picker.accept='audio/*,.mp3,.m4a';
+  picker.onchange=()=>{
+   const file=picker.files[0];if(!file)return;
+   const selected=tracks[slot],previous=placed.get(entry);
+   if(previous===selected){msg('Choose another track before replacing this song.');return}
+   if(previous)tracks.splice(tracks.indexOf(previous),1);
+   let at=tracks.indexOf(anchors[after-1])+1;
+   for(const other of pack.slots){
+    if(other===entry)break;
+    if(placed.has(other)&&other[1]===after)at++
+   }
+   tracks.splice(at,0,file);placed.set(entry,file);slot=tracks.indexOf(selected);
+   listTracks();showSlots();msg(tracks.length+' songs • added '+title.slice(0,54))
+  };
+  label.append(picker);group.append(label)
+ }
+}
+id('settings').onclick=()=>{showSlots();id('who').replaceChildren();for(let n of new Set(pack.rows.map(r=>r.name))){let b=el('button');b.className='mini';function paint(){b.textContent=n+(excluded.has(n)?' • muted':' • on');b.classList.toggle('on',!excluded.has(n))}paint();b.onclick=()=>{if(excluded.has(n))excluded.delete(n);else excluded.add(n);pack.rows.filter(r=>r.name===n).forEach(r=>r.skip=excluded.has(n));paint();render()};id('who').append(b,' ')}id('config').showModal()};
 id('help').onclick=()=>id('guide').showModal();document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 render();setInterval(clock,250);
 </script></body></html>
