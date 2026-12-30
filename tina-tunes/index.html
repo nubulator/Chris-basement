@@ -38,7 +38,7 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <label><input type=checkbox id=fallback>Allow device voice for previews and approved lines without Marin audio</label>
 <p id=who></p><label><input type=checkbox id=duck checked>Lower local music during announcements</label>
 <hr><h2>Spotify playlist</h2><input type=text id=playlist placeholder="Paste Spotify playlist link"><button id=use>Open in studio</button>
-<hr><h2>Custom samples</h2><p>These pads play immediately. Choose up to three short audio files you approve for the party. Reload them each session.</p><div id=custom></div>
+<hr><h2>Custom samples</h2><p>These pads play immediately. Choose up to three short audio files you approve for the party. Pack samples load automatically. Manual overrides last for this session.</p><div id=custom></div>
 </dialog>
 <dialog id=editor><div class=line><h2>Private review</h2><button class=close>Done</button></div><p>Use headphones for previews. Editing clears approval. Edits need a new Marin recording. Save the edited pack and ask for a Marin retake.</p>
 <select id=pick aria-label="Choose roast"></select><div class=line><small id=kind></small><button id=add>New line</button></div>
@@ -58,7 +58,7 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <script>
 'use strict';
 const $=s=>document.querySelector(s),el=t=>document.createElement(t),id=s=>$('#'+s),msg=s=>id('msg').textContent=s;
-let privateFx=null;
+let privateFx=null;const packPads=[];
 const pads=[],samples=[],active=new Set(),slider=id('fx');
 let ctx,gain,vol=38,vg,mg,pack={format:'tina1',tracks:'',rows:[]},spoken=null,epoch=0,run=false,used=new Set(),due=0,count=false,wake=null;
 const names=['Party horn','Air horn','Triple blast','Applause','Whistling','Laughter','Crowd cheer','Drum roll','Midnight bell','Sample 1','Sample 2','Sample 3'];
@@ -188,7 +188,7 @@ slider.oninput=()=>{vol=+slider.value;slider.nextElementSibling.textContent=vol+
 id('voice').oninput=e=>{e.target.nextElementSibling.textContent=e.target.value+'%';if(vg)vg.gain.value=e.target.value/100};
 names.forEach((s,i)=>{let b=el('button');b.innerHTML='<b>'+['♪','◖))','III','✦','↗↘','☺','★','•••','♢','01','02','03'][i]+'</b>'+s;b.disabled=i>=9;b.onclick=()=>cue(()=>play('p'+i));pads.push(b);id('pads').append(b)});
 for(let i=0;i<3;i++){let f=el('input'),l=el('label');l.textContent='Pad '+(i+1);f.type='file';f.accept='audio/*';f.style.maxWidth='70%';l.append(f);id('custom').append(l);
- f.onchange=async()=>{let file=f.files[0];if(!file)return;unlock();try{if(file.size>12000000)throw Error();let b=await ctx.decodeAudioData(await file.arrayBuffer());if(b.duration>30)throw Error();samples[i]=b;pads[i+9].disabled=false;pads[i+9].textContent=file.name.replace(/\.[^.]*$/,'').slice(0,20)}catch{alert('Choose an audio clip up to 30 seconds and 12 MB.')}}}
+ f.onchange=async()=>{let file=f.files[0];if(!file)return;unlock();try{if(file.size>12000000)throw Error();let b=await ctx.decodeAudioData(await file.arrayBuffer());if(b.duration>30)throw Error();packPads[i]=false;samples[i]=b;pads[i+9].disabled=false;pads[i+9].textContent=file.name.replace(/\.[^.]*$/,'').slice(0,20)}catch{alert('Choose an audio clip up to 30 seconds and 12 MB.')}}}
 function plan(){let m=+id('pace').value;due=Date.now()+60000*(m+Math.random()*({5:5,12:8,20:10}[m]))}
 id('pace').onchange=plan;
 const midnight=Date.parse('2027-01-01T00:00:00-05:00');
@@ -301,7 +301,18 @@ id('load').onclick=id('import').onclick=()=>{unlock().catch(()=>{});id('pack').v
 id('pack').onchange=async e=>{let file=e.target.files[0];if(!file)return;
  try{if(file.size>25000000)throw Error();let p=readPack(JSON.parse(await file.text()));let sound=null;
  if(p.pad7){sound=await ctx.decodeAudioData(Uint8Array.from(atob(p.pad7.audio),c=>c.charCodeAt(0)).buffer);if(sound.duration>5)throw Error()}
+ let extra=await Promise.all([0,1,2].map(async i=>{
+ const clip=p.customPads?.[i];if(!clip)return null;
+ const b=await ctx.decodeAudioData(Uint8Array.from(atob(clip.audio),c=>c.charCodeAt(0)).buffer);
+ if(b.duration>30)throw Error();return b
+ }));
  panic();pack=p;privateFx=sound;
+ extra.forEach((buf,i)=>{
+ if(!buf&&!packPads[i])return;
+ packPads[i]=!!buf;samples[i]=buf;
+ const badge=el('b');badge.textContent='0'+(i+1);
+ pads[i+9].replaceChildren(badge,buf?String(p.customPads[i].label).slice(0,20):names[i+9]);pads[i+9].disabled=!buf
+ });
  const icon=el('b');icon.textContent='★';pads[6].replaceChildren(icon,privateFx?String(p.pad7.label).slice(0,16):names[6]);used.clear();excluded=new Set(p.rows.filter(r=>r.skip).map(r=>r.name));index=0;id('fallback').checked=false;id('config').close();id('playlist').value=p.tracks?'https://open.spotify.com/playlist/'+p.tracks:'';render();msg(p.rows.length+' lines loaded. Review roasts before starting.');if(p.tracks&&!local)openPlaylist();if(p.midnight27&&Date.now()<midnight)arm27()}
  catch{msg('Choose a valid Tina Tunes JSON pack.');alert('Could not load this pack. Choose the private JSON file.')}}
 function save(){
