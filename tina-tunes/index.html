@@ -9,6 +9,7 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 #pads button{font-size:clamp(12px,1.49vw,16px);padding:4px}
 #pads button:nth-child(n+10):enabled{background:linear-gradient(130deg,#b1faed,#55cfca);color:#191226;border:0}
 #pads button:nth-child(n+13):enabled{background:linear-gradient(130deg,#e6caff,#b699ff)}
+#pads button:nth-child(n+17):enabled{background:linear-gradient(130deg,#ffe3a4,#ffad6e);color:#301b24}
 @media(max-width:500px){#pads{gap:5px}#pads button{font-size:12px;min-height:67px}}
 </style></head><body>
 <div id=studio><header><div class="flex brand"><svg class=mark viewBox="0 0 76 64" aria-hidden=true><defs><linearGradient id=sun x2="0" y2="1"><stop stop-color="#ffe07b"/><stop offset=".84" stop-color="#fb529b"/></linearGradient></defs><circle cx="36" cy="32" r="30" fill="url(#sun)"/><path stroke="#261531" stroke-width="3" d="M4 31H69M4 39H69M4 47H69M4 55H69"/><path fill="#2e1844" stroke="#7affee" stroke-width="2.5" d="M1 57L25 25L38 44L51 32L74 57Z"/><path fill="none" stroke="#ff90dc" stroke-width="2" d="M18 56L26 43L32 49L46 14L51 36L58 29"/></svg><div><h1>Tina Tunes</h1><div class=cap>DJ Studio</div></div></div><div class=stamp><small id=date>Midnight countdown</small><time>00:00:00</time></div><button id=load>Load pack</button><button id=panic class=red>Stop DJ + FX</button></header>
@@ -61,13 +62,14 @@ button,select,input,textarea{font:inherit}button,select,.btn,a.btn{color:white;b
 <p><b>Stop DJ + FX</b> cancels all cues and leaves music alone. Marin is an AI voice. No microphone or laptop required.</p>
 <details><summary>Recording credits</summary><p>Mike Koenig via SoundBible, <a style="color:var(--mint)" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Clips adjusted for volume and fades, with excerpts and repeated horn blasts.</p><p><a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1817-Party-Horn.html">Party Horn</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1542-Air-Horn.html">Air Horn</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/988-Applause.html">Applause</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/778-Whistling.html">Whistling</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/2010-Laughter.html">Laughter</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1700-5-Sec-Crowd-Cheer.html">5 Sec Crowd Cheer</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/716-Drum-Roll.html">Drum Roll</a> · <a style="color:var(--mint)" target="_blank" rel="noopener" href="https://soundbible.com/1531-Temple-Bell.html">Temple Bell</a></p></details></dialog>
 <script src="./recordings-v1.js"></script>
+<script src="./extra-fx-v1.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),el=t=>document.createElement(t),id=s=>$('#'+s),msg=s=>id('msg').textContent=s;
 let swaps={},privateFx=null;const packPads=[];
 const pads=[],samples=[],active=new Set(),slider=id('fx');
 let ctx,gain,vol=38,vg,mg,pack={format:'tina1',tracks:'',rows:[]},spoken=null,epoch=0,run=false,used=new Set(),due=0,count=false,wake=null;
-const names=['Party horn','Air horn','Triple blast','Applause','Whistling','Laughter','Crowd cheer','Drum roll','Midnight bell','Sample 1','Sample 2','Sample 3','Sample 4','Sample 5','Sample 6','Sample 7'];
+const names=['Party horn','Air horn','Triple blast','Applause','Whistling','Laughter','Crowd cheer','Drum roll','Midnight bell','Sample 1','Sample 2','Sample 3','Sample 4','Sample 5','Sample 6','Sample 7','Fail horn','Drama drop','Awkward scratch'];
 function unlock(){
  if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});gain=ctx.createGain();vg=ctx.createGain();mg=ctx.createGain();let limiter=ctx.createDynamicsCompressor();limiter.connect(ctx.destination);[gain,vg,mg].forEach(g=>g.connect(limiter));gain.gain.value=vol/100;vg.gain.value=+id('voice').value/100;level()}
  return ctx.state==='running'?Promise.resolve():ctx.resume()
@@ -85,21 +87,21 @@ function primeFX(b){
 }
 function warmPads(){
  if(!window.tinaClips)return;
- for(let k=0;k<8;k++)recording(k).catch(()=>{})
+ for(let k=0;k<11;k++)recording(k).catch(()=>{})
 }
 function recording(k){
- return decoded[k] ||= ctx.decodeAudioData(Uint8Array.from(atob(window.tinaClips[k]),c=>c.charCodeAt(0)).buffer).then(b=>readyFX[k]=primeFX(b)).catch(e=>{decoded[k]=null;throw e})
+ return decoded[k] ||= ctx.decodeAudioData(Uint8Array.from(atob(k<8?window.tinaClips[k]:window.tinaExtraFX[k-8]),c=>c.charCodeAt(0)).buffer).then(b=>readyFX[k]=primeFX(b)).catch(e=>{decoded[k]=null;throw e})
 }
 async function play(cmd){
  if(cmd==='stop'){for(const job of active)job.stop();active.clear();return}
  if(active.size>=16)return;
- const tick=cmd==='tick',i=tick?8:Number(cmd.slice(1)),k=[0,1,1,2,3,4,5,6,7][i],nodes=[];
+ const tick=cmd==='tick',i=tick?8:Number(cmd.slice(1)),k=i>=16?i-8:[0,1,1,2,3,4,5,6,7][i],nodes=[];
  const job={stop(){for(const n of nodes)try{n.stop()}catch{}}};
  function done(){if(active.delete(job))release()}
  active.add(job);
  try{
   const override=swaps[i]||(i===6&&privateFx);
-  const buf=override||(i>=9?samples[i-9]:readyFX[k]||await recording(k));
+  const buf=override||(i>=9&&i<16?samples[i-9]:readyFX[k]||await recording(k));
   if(!active.has(job))return;
   if(!tick)flash(i);
   const start=ctx.currentTime,offset=Math.max(i===5&&!override?.25:0,onsets.get(buf)||0);
@@ -346,7 +348,7 @@ id('panic').onclick=panic;id('hush').onclick=()=>{if(intro){endSession();return}
 id('stop').onclick=()=>{if(!intro)clearWait();stopFX()};
 slider.oninput=()=>{vol=+slider.value;slider.nextElementSibling.textContent=vol+'%';if(ctx)gain.gain.value=vol/100};
 id('voice').oninput=e=>{e.target.nextElementSibling.textContent=e.target.value+'%';if(vg)vg.gain.value=e.target.value/100};
-names.forEach((s,i)=>{let b=el('button');b.innerHTML='<b>'+['♪','◖))','III','✦','↗↘','☺','★','•••','♢','01','02','03','04','05','06','07'][i]+'</b>'+s;b.disabled=i>=9;const fire=()=>{if(!b.disabled&&!live27)cue(()=>play('p'+i))};
+names.forEach((s,i)=>{let b=el('button');b.innerHTML='<b>'+['♪','◖))','III','✦','↗↘','☺','★','•••','♢','01','02','03','04','05','06','07','✖','⚡','〰'][i]+'</b>'+s;b.disabled=i>=9&&i<16;const fire=()=>{if(!b.disabled&&!live27)cue(()=>play('p'+i))};
  let lastPress=-Infinity;
  b.onpointerdown=e=>{if(e.button!==0||b.disabled||live27)return;lastPress=performance.now();fire()};
  b.onclick=e=>{if(!e||!e.detail||performance.now()-lastPress>1200)fire()};
